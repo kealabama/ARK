@@ -293,9 +293,24 @@ html,body{background:var(--bg)}body{letter-spacing:-.018em;background:radial-gra
 /* ARK 020 motion clarity */
 .ark-brand-stage{width:min(400px,80vw);height:min(246.16px,49.232vw)}
 .ark-header-alive{filter:none;shape-rendering:geometricPrecision}
-.ark-header-alive circle{vector-effect:non-scaling-stroke}
+.ark-header-alive circle{vector-effect:none}
 .coin-image.coin-3d{transform-origin:50% 50%}
 /* End ARK 020 motion clarity */
+/* ARK 021 coin clarity */
+.coin-turn-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;transform:none!important}
+.coin-turning>.coin-face,.coin-turning>.coin-edge{visibility:hidden}
+/* End ARK 021 coin clarity */
+/* ARK 021 opening and allocation */
+.ark-brand-stage{width:min(300px,64vw);height:auto;aspect-ratio:13/8;transform:translateY(-16px)}
+.allocation-panel{padding-top:44px}
+/* End ARK 021 opening and allocation */
+/* ARK 021 alert actions */
+.integrity-card-actions,.integrity-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.integrity-card-actions .btn,.integrity-detail-actions .btn{min-height:46px;padding:11px 10px;font-size:12px;line-height:1.35;white-space:normal;text-align:center}
+.integrity-card-actions .btn.integrity-ignore,.integrity-detail-actions .btn.integrity-ignore{border:1px solid #d4b87866;background:linear-gradient(145deg,#342e21,#242119);color:#f0d99e}
+.integrity-detail-actions{margin:14px 0 10px}
+#sheet:not([hidden]):has(.integrity-list)~.toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+/* End ARK 021 alert actions */
 </style>
 </head>
 <body>
@@ -384,7 +399,7 @@ THE SOFTWARE.
 /* ARK 018 — local-first, no account, no build step. */
 (function () {
 'use strict';
-const VERSION='020.0', KEY='ark.local.v2', OLD_KEY='ark.local.v1', PRICE_KEY='ark.local.prices.v2', LOCK_KEY='ark.local.lock.v1';
+const VERSION='021.0', KEY='ark.local.v2', OLD_KEY='ark.local.v1', PRICE_KEY='ark.local.prices.v2', LOCK_KEY='ark.local.lock.v1';
 const $=id=>document.getElementById(id), clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -856,19 +871,28 @@ function integrityNumber(value,unitName){
 function integrityCards(s=state){
  const groups=integrityGroups(s),issues=groups.active;
  if(!issues.length)return groups.ignored.length?'<p class="fine">Aucune alerte à examiner. Les alertes ignorées restent accessibles dans les réglages.</p>':'<p class="fine positive">Soldes vérifiés ✓</p>';
- return issues.map(issue=>{const d=issueDetails(issue,s);return '<button type="button" class="integrity-card" data-integrity-issue="'+esc(issue.key)+'"><span class="integrity-card-head"><strong>'+esc(d.label)+'</strong><span>Examiner →</span></span><span class="meta">'+esc(d.executedAt?when(d.executedAt)+' · '+d.venue:'')+'</span><span>'+esc(d.message)+'</span>'+(d.shortage>0?'<span class="integrity-shortage">Écart · '+(veil?'':'≈ ')+integrityNumber(Number(d.shortage.toPrecision(6)),d.unit)+'</span>':'')+'</button>';}).join('');
+ return issues.map(issue=>{const d=issueDetails(issue,s);return '<div class="integrity-card"><span class="integrity-card-head"><strong>'+esc(d.label)+'</strong></span><span class="meta">'+esc(d.executedAt?when(d.executedAt)+' · '+d.venue:'')+'</span><span>'+esc(d.message)+'</span>'+(d.shortage>0?'<span class="integrity-shortage">Écart · '+(veil?'':'≈ ')+integrityNumber(Number(d.shortage.toPrecision(6)),d.unit)+'</span>':'')+'<div class="integrity-card-actions"><button type="button" class="btn secondary integrity-ignore" data-integrity-ignore="'+esc(issue.key)+'">Ignorer</button><button type="button" class="btn secondary" data-integrity-issue="'+esc(issue.key)+'">Examiner →</button></div></div>';}).join('');
 }
 function ignoredIntegrityCards(s=state){
  return integrityGroups(s).ignored.map(issue=>{const d=issueDetails(issue,s);return '<div class="plain-row"><span class="grow"><strong>'+esc(d.label)+'</strong><span class="meta">'+esc(d.executedAt?day(d.executedAt)+' · '+d.venue:'')+'</span></span><button type="button" class="btn secondary compact" data-integrity-restore="'+esc(issue.key)+'">Réactiver</button></div>';}).join('');
 }
-function bindIntegrity(root){root?.querySelectorAll('[data-integrity-issue]').forEach(button=>button.onclick=()=>openIssue(button.dataset.integrityIssue));root?.querySelectorAll('[data-integrity-restore]').forEach(button=>button.onclick=()=>setIssueIgnored(button.dataset.integrityRestore,false));}
-function openIntegrity(){openSheet('Historique à vérifier','<div class="integrity-list">'+integrityCards()+'</div><button type="button" class="btn secondary wide" data-cancel>Fermer</button>');bindIntegrity($('sheet'));}
+function bindIntegrity(root,keepList=false){
+ root?.querySelectorAll('[data-integrity-issue]').forEach(button=>button.onclick=()=>openIssue(button.dataset.integrityIssue));
+ root?.querySelectorAll('[data-integrity-ignore]').forEach(button=>button.onclick=()=>{
+  if(!setIssueIgnored(button.dataset.integrityIgnore,true)||!keepList)return;
+  openIntegrity();
+  const undoButton=$('toast').querySelector('button'),undo=undoButton?.onclick;
+  if(undo)undoButton.onclick=()=>{const listOpen=!$('sheet').hidden&&$('sheetTitle').textContent==='Historique à vérifier';undo();if(listOpen)openIntegrity();};
+ });
+ root?.querySelectorAll('[data-integrity-restore]').forEach(button=>button.onclick=()=>setIssueIgnored(button.dataset.integrityRestore,false));
+}
+function openIntegrity(){openSheet('Historique à vérifier','<div class="integrity-list">'+integrityCards()+'</div><button type="button" class="btn secondary wide" data-cancel>Fermer</button>');bindIntegrity($('sheet'),true);}
 function openIssue(key){
  const issue=calculate(state).issues.find(i=>i.key===key);if(!issue){toast('Cette opération est maintenant cohérente.');render();return;}
  const d=issueDetails(issue,state),ignored=integrityGroups(state,[issue]).ignored.length>0;
  const nums=d.available!==null?'<div class="integrity-figures"><div><span>Disponible avant</span><strong>'+integrityNumber(d.available,d.unit)+'</strong></div><div><span>'+esc(d.action)+'</span><strong>'+integrityNumber(d.requested,d.unit)+'</strong></div><div><span>Écart à vérifier</span><strong>'+(veil?'':'≈ ')+integrityNumber(Number(d.shortage.toPrecision(6)),d.unit)+'</strong></div></div>':'';
  const related=d.related.map(e=>{const t=e.record,relatedAsset=e.kind==='tx'?integrityAsset(t.assetId,state):null;const label=e.kind==='tx'?({buy:'Achat',sell:'Vente',transfer:'Transfert'}[t.side]+' '+relatedAsset.symbol):(t.amount>0?'Dépôt':'Retrait');return '<button type="button" class="integrity-related'+(e.selected?' current':'')+'" data-integrity-record="'+esc(t.id)+'" data-integrity-kind="'+e.kind+'"><span><strong>'+esc(label)+'</strong><small>'+esc(when(t.executedAt))+' · '+esc(e.kind==='tx'?t.venue:d.venue)+'</small></span><span>'+integrityNumber(e.kind==='tx'?t.quantity:Math.abs(t.amount),e.kind==='tx'?relatedAsset.symbol:d.unit)+'</span></button>';}).join('');
- openSheet(d.label,'<p class="fine">'+esc(when(d.executedAt))+' · '+esc(d.venue)+'</p><p class="issue">'+esc(d.message)+'</p>'+nums+'<div class="integrity-help">'+d.hints.map(h=>'<p>'+esc(h)+'</p>').join('')+'</div><button type="button" class="btn primary wide" id="integrityEdit">Modifier cette opération</button><button type="button" class="text-button" id="integrityIgnore">'+(ignored?'Réactiver cette alerte':'Ignorer cette alerte')+'</button><p class="fine">Ignorer masque cette alerte sans modifier les montants. Tu peux la réactiver dans les réglages.</p>'+(d.assetId?'<button type="button" class="btn secondary wide" id="integrityHistory">Voir les mouvements de '+esc(d.symbol)+'</button>':'')+(related?'<h3 class="subheading">Autour de cette opération</h3><div class="integrity-related-list">'+related+'</div>':''));
+ openSheet(d.label,'<p class="fine">'+esc(when(d.executedAt))+' · '+esc(d.venue)+'</p><p class="issue">'+esc(d.message)+'</p><div class="integrity-detail-actions"><button type="button" class="btn secondary integrity-ignore" id="integrityIgnore">'+(ignored?'Réactiver cette alerte':'Ignorer cette alerte')+'</button><button type="button" class="btn primary" id="integrityEdit">Modifier cette opération</button></div><p class="fine">Ignorer masque cette alerte sans modifier les montants. Tu peux la réactiver dans les réglages.</p>'+nums+'<div class="integrity-help">'+d.hints.map(h=>'<p>'+esc(h)+'</p>').join('')+'</div>'+(d.assetId?'<button type="button" class="btn secondary wide" id="integrityHistory">Voir les mouvements de '+esc(d.symbol)+'</button>':'')+(related?'<h3 class="subheading">Autour de cette opération</h3><div class="integrity-related-list">'+related+'</div>':''));
  const edit=(kind,id)=>{if(kind==='cash')openIntegrityCashEvent(id);else{openTx(id);const date=$('fDate')?.closest('details');if(date)date.open=true;}};
  $('integrityEdit').onclick=()=>edit(d.kind,d.id);
  $('integrityIgnore').onclick=()=>setIssueIgnored(key,!ignored);
@@ -2053,7 +2077,7 @@ const PLATFORM_LOGOS={"swissquote":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
       sparkGeometry.setAttribute('position',new T.BufferAttribute(sparkPositions,3));
       var sparkMaterial=track(new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uAlpha:{value:0},uScale:{value:1}},vertexShader:'uniform float uScale; void main(){ vec4 p=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*p; gl_PointSize=2.5*uScale; }',fragmentShader:'precision mediump float; uniform float uAlpha; void main(){float d=length(gl_PointCoord-.5); float a=exp(-d*d*19.0)*(1.0-smoothstep(.35,.5,d)); gl_FragColor=vec4(1.0,.84,.47,a*uAlpha); }'}));
       var sparks=new T.Points(sparkGeometry,sparkMaterial);assembly.add(sparks);
-      function resize(w,h){if(disposed)return;w=Math.max(w,1);h=Math.max(h,1);var ratio=Math.min(Math.max(global.devicePixelRatio||1,2),3,1200/w,900/h);renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();sparkMaterial.uniforms.uScale.value=ratio;}
+      function resize(w,h){if(disposed)return;w=Math.max(w,1);h=Math.max(h,1);var ratio=Math.min(Math.max(global.devicePixelRatio||1,3),4,1200/w,900/h);renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();sparkMaterial.uniforms.uScale.value=ratio;}
       function render(time){
         if(disposed)return;
         if(header){
@@ -2160,12 +2184,13 @@ const PLATFORM_LOGOS={"swissquote":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
       rings.forEach(function(ring,i){
         var spin=smooth(7.1+i*.18,9.25+i*.18,cycle)*Math.PI*2;
         var angle=spin+Math.sin(t*.61+i*.6)*.055;
-        var sx=Math.max(.08,Math.abs(Math.cos(angle)));
+        var sx=Math.max(.045,Math.abs(Math.cos(angle)));
+        var faceLight=smooth(.12,.55,sx);
         var transform='translate(16 15.35) scale('+sx.toFixed(4)+' 1) translate(-16 -15.35)';
         ring.setAttribute('transform',transform);
         var light=shine[i];
-        if(light){light.setAttribute('transform',transform);light.setAttribute('stroke-dashoffset',(-t*(12+i*3)+i*27).toFixed(2));light.setAttribute('opacity',(.45+.5*Math.pow(Math.max(0,Math.sin(t*.85+i)),3)).toFixed(3));}
-        if(i===0&&companion){companion.setAttribute('transform',transform);companion.setAttribute('stroke-dashoffset',(-t*12+7).toFixed(2));}
+        if(light){light.setAttribute('transform',transform);light.setAttribute('stroke-dashoffset',(-t*(12+i*3)+i*27).toFixed(2));light.setAttribute('opacity',((.45+.5*Math.pow(Math.max(0,Math.sin(t*.85+i)),3))*faceLight).toFixed(3));}
+        if(i===0&&companion){companion.setAttribute('transform',transform);companion.setAttribute('stroke-dashoffset',(-t*12+7).toFixed(2));companion.setAttribute('opacity',faceLight.toFixed(3));}
       });
       if(gradient)gradient.setAttribute('gradientTransform','rotate('+(Math.sin(t*.4)*17).toFixed(2)+' .5 .5)');
     }
@@ -2183,6 +2208,79 @@ const PLATFORM_LOGOS={"swissquote":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
 /* Decorative coin choreography. No prices, transactions or persistent state. */
 (function (global) {
   'use strict';
+  // Draw the rotating coin at its real screen resolution. CSS 3D faces can be
+  // cached as tiny textures by the compositor, even when their source is HD.
+  function turnAngle(progress) {
+    let low=0,high=1,t=progress;
+    for(let i=0;i<12;i++){
+      const x=3*(1-t)*(1-t)*t*.35+3*(1-t)*t*t*.15+t*t*t;
+      if(x<progress)low=t;else high=t;t=(low+high)/2;
+    }
+    const p=progress<=0?0:progress>=1?1:3*(1-t)*t*t+t*t*t;
+    const stops=[[0,0],[.16,-12],[.48,150],[.78,330],[1,360]];
+    for(let i=1;i<stops.length;i++)if(p<=stops[i][0]){
+      const a=stops[i-1],b=stops[i];return (a[1]+(b[1]-a[1])*(p-a[0])/(b[0]-a[0]))*Math.PI/180;
+    }
+    return Math.PI*2;
+  }
+  function canvasTurn(coin,allowed,onDone) {
+    const front=coin.querySelector('.coin-front img'),back=coin.querySelector('.coin-back img');
+    if(!front?.complete||!front.naturalWidth||!global.requestAnimationFrame)return null;
+    const rect=coin.getBoundingClientRect(),w=rect.width,h=rect.height;
+    if(!(w>0&&h>0))return null;
+    const canvas=coin.ownerDocument.createElement('canvas'),ctx=canvas.getContext('2d');
+    if(!ctx)return null;
+    const ratio=Math.min(4,Math.max(3,global.devicePixelRatio||1));
+    canvas.className='coin-turn-canvas';canvas.setAttribute('aria-hidden','true');
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    let dead=false,frame=0,start=null;
+    const radius=Math.max(1,Math.min(w,h)/2-1),depth=Math.min(5,w*.13);
+    const padded=coin.classList.contains('coin-ondo-finance');
+    function ellipse(x,rx){ctx.beginPath();ctx.ellipse(x,h/2,Math.max(rx,.025),radius,0,0,Math.PI*2);}
+    function draw(angle){
+      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);ctx.clearRect(0,0,w,h);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      const cosine=Math.cos(angle),sine=Math.sin(angle),face=Math.abs(cosine);
+      const rx=radius*face,half=depth*.5*Math.abs(sine),cx=w/2;
+      const metal=ctx.createLinearGradient(cx-half-rx,0,cx+half+rx,h);
+      [[0,'#46484b'],[.25,'#ddd8c8'],[.44,'#53545a'],[.61,'#17181a'],[.8,'#a5a29a'],[1,'#393a3e']].forEach(stop=>metal.addColorStop(stop[0],stop[1]));
+      ctx.beginPath();
+      ctx.ellipse(cx-half,h/2,Math.max(rx,.025),radius,0,Math.PI/2,Math.PI*1.5);
+      ctx.lineTo(cx+half,h/2-radius);
+      ctx.ellipse(cx+half,h/2,Math.max(rx,.025),radius,0,-Math.PI/2,Math.PI/2);
+      ctx.closePath();ctx.fillStyle=metal;ctx.fill();
+      if(face>.002){
+        const x=cx+depth*.5*sine*(cosine>=0?1:-1),image=cosine>=0||!back?.complete||!back.naturalWidth?front:back;
+        ctx.save();ellipse(x,rx);ctx.clip();ctx.fillStyle=padded?'#eeeef0':'#202123';ctx.fill();
+        // Scaling happens inside the high-resolution canvas, never on a
+        // composited DOM bitmap. The reverse is readable as on the old coin.
+        ctx.translate(x,h/2);ctx.scale(face,1);
+        const inset=padded?3:0,size=radius*2-inset*2;
+        ctx.drawImage(image,-radius+inset,-radius+inset,size,size);
+        const shine=ctx.createLinearGradient(-radius,-radius,radius,radius);
+        shine.addColorStop(0,'rgba(255,255,255,.18)');shine.addColorStop(.32,'rgba(255,255,255,0)');
+        shine.addColorStop(.66,'rgba(0,0,0,0)');shine.addColorStop(1,'rgba(0,0,0,.30)');
+        ctx.fillStyle=shine;ctx.fillRect(-radius,-radius,radius*2,radius*2);
+        ctx.restore();ellipse(x,rx);ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.7;ctx.stroke();
+      }
+    }
+    function cancel(){
+      if(dead)return;dead=true;if(frame)global.cancelAnimationFrame(frame);frame=0;
+      canvas.remove();coin.classList.remove('coin-turning');onDone?.();
+    }
+    function step(now){
+      frame=0;if(dead)return;
+      if(!allowed()||!coin.isConnected){cancel();return;}
+      if(start===null)start=now;
+      const progress=Math.min(1,(now-start)/2300);
+      try{draw(turnAngle(progress));}catch(_){cancel();return;}
+      if(progress>=1){cancel();return;}
+      frame=global.requestAnimationFrame(step);
+    }
+    try{draw(0);coin.appendChild(canvas);coin.classList.add('coin-turning');frame=global.requestAnimationFrame(step);}
+    catch(_){cancel();return null;}
+    return {cancel};
+  }
   function mount(options) {
     options = options || {};
     const doc = global.document, media = global.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -2207,17 +2305,8 @@ const PLATFORM_LOGOS={"swissquote":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
         });
         if (coins.length) {
           const coin = coins[cursor++ % coins.length];
-          if (typeof coin.animate === 'function') {
-            const animation = coin.animate([
-              { transform: 'perspective(700px) rotateY(0deg)', offset: 0 },
-              { transform: 'perspective(700px) rotateY(-12deg)', offset: .16 },
-              { transform: 'perspective(700px) rotateY(150deg)', offset: .48 },
-              { transform: 'perspective(700px) rotateY(330deg)', offset: .78 },
-              { transform: 'perspective(700px) rotateY(360deg)', offset: 1 }
-            ], { duration: 2300, easing: 'cubic-bezier(.35,0,.15,1)', iterations: 1 });
-            running.add(animation);
-            animation.onfinish = () => { running.delete(animation); animation.cancel(); };
-          }
+          let turn=null;turn=canvasTurn(coin,allowed,()=>running.delete(turn));
+          if(turn)running.add(turn);
         }
       }
       schedule(6200);
