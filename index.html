@@ -1353,7 +1353,7 @@ return arkMark;})();
 /* ARK Nuit — noyau de données et de calcul. Aucune dépendance au DOM : testable sous node. */
 const ARKCore = (() => {
 'use strict';
-const VERSION = 'verre-3.2';
+const VERSION = 'verre-3.3';
 const KEYS = {
   state: 'ark.local.v2', old: 'ark.local.v1', vela: 'vela.local.v1', prices: 'ark.local.prices.v2',
   lock: 'ark.local.lock.v1', velaLock: 'vela.local.lock.v1', milestones: 'ark.milestones.v2', unit: 'ark.unit',
@@ -2336,7 +2336,7 @@ function perfLine(perf, days) {
 function homeHTML() {
   const t = T(), mode = prefs.chartMode, days = prefs.period;
   const hist = histOf({ mode, days }), perf = C.periodPerformance(hist);
-  const rows = sortRows(t.rows.slice());
+  const rows = sortRows(visibleRows(t.rows.slice()));
   const threshold = Number(state.settings.pocket) || 0;
   const main = rows.filter(h => !threshold || (h.value || 0) >= threshold), small = rows.filter(h => threshold && (h.value || 0) < threshold);
   const cnt = (v, sign) => veil || !Number.isFinite(v) ? '' : ' data-count="' + v + '"' + (sign ? ' data-sign="1"' : '');
@@ -2356,8 +2356,8 @@ function homeHTML() {
     '<section class="chart-card rv" style="--i:4"><div class="chart" id="homeChart" data-mode="' + mode + '"></div><div class="perf" id="perfSub">' + perfLine(perf, days) + '</div>' + periodsHTML(days) +
     '<div class="chart-meta"><div class="tabs" role="group" aria-label="Courbe"><button type="button" data-chartmode="positions" class="' + (mode === 'positions' ? 'on' : '') + '">Positions</button><button type="button" data-chartmode="total" class="' + (mode === 'total' ? 'on' : '') + '">Avec cash</button></div><button type="button" class="howto tap" data-howto>' + ICON.info + 'Méthode</button></div></section>' +
     '<div class="stack">' + accountsHTML(t) +
-    '<section class="card flush rv" style="--i:6"><div class="h"><h2>Positions <em>' + t.rows.length + '</em></h2><button type="button" class="act tap" data-add>+ Transaction</button></div>' +
-    (t.rows.length ? '<div class="sorts fit" role="group" aria-label="Trier">' + [['value', 'Valeur'], ['perf', 'Perf.'], ['pnl', 'Gain'], ['day', '24 h'], ['name', 'Nom']].map(([k, l]) => '<button type="button" class="chip ' + (prefs.sort === k ? 'on' : '') + '" data-sort="' + k + '" aria-pressed="' + (prefs.sort === k) + '">' + l + '</button>').join('') + '</div>' : '') +
+    '<section class="card flush rv" style="--i:6"><div class="h"><h2>Positions <em>' + rows.length + '</em></h2><button type="button" class="act tap" data-add>+ Transaction</button></div>' +
+    (rows.length ? '<div class="sorts fit" role="group" aria-label="Trier">' + [['value', 'Valeur'], ['perf', 'Perf.'], ['pnl', 'Gain'], ['day', '24 h'], ['name', 'Nom']].map(([k, l]) => '<button type="button" class="chip ' + (prefs.sort === k ? 'on' : '') + '" data-sort="' + k + '" aria-pressed="' + (prefs.sort === k) + '">' + l + '</button>').join('') + '</div>' : '') +
     '<div class="list">' + (main.map(positionRow).join('') || (t.rows.length ? '' : '<p class="note" style="padding:0 16px">Aucune position ouverte.</p>')) + '</div>' +
     (small.length ? '<details class="group" id="pocket"' + (sessionOpen('pocket') ? ' open' : '') + '><summary><span class="chev">' + ICON.chev + '</span><span>Petites positions<small class="pk-sub">' + small.length + ' lignes sous ' + money(threshold, { compact: true, force: true, u: 'usd' }) + '</small></span><strong class="num">' + money(small.reduce((s, h) => s + (h.value || 0), 0)) + '</strong></summary><div class="list">' + small.map(positionRow).join('') + '</div></details>' : '') +
     '</section>' +
@@ -2387,13 +2387,15 @@ function positionRow(h) {
     '<span class="r-right"><span class="r-val num">' + flag + money(h.value) + '</span><span class="r-chg num ' + cls(h.pnl) + '">' + (h.pnlPct == null ? '—' : (veil ? '' : '<span class="wide">' + money(h.pnl, { sign: true, compact: true }) + ' · </span>') + pct(h.pnlPct)) + '</span></span></button>';
 }
 function allocationHTML(t) {
-  const mode = prefs.alloc; let segs = [];
+  const mode = prefs.alloc; let segs = [], tiny = 0;
   if (mode === 'venue') { const m = venueValues(t); segs = [...m].map(([name, v]) => ({ id: 'v-' + name, label: name, value: v, color: colorOf({ id: 'v-' + name.toLowerCase() }) })); }
   else if (mode === 'class') { const crypto = t.rows.filter(h => h.asset.kind !== 'equity').reduce((s, h) => s + (h.value || 0), 0), eq = t.rows.filter(h => h.asset.kind === 'equity').reduce((s, h) => s + (h.value || 0), 0); segs = [{ id: 'c', label: 'Crypto', value: crypto, color: '#9aa6ff' }, { id: 'e', label: 'Actions', value: eq, color: '#7ea2ff' }, { id: 'k', label: 'Liquidités', value: Math.max(0, t.cash), color: '#8c8f9c' }]; }
-  else { segs = t.rows.map(h => ({ id: h.id, label: h.asset.symbol, value: h.value || 0, color: colorOf(h.asset) })); if (t.cash > 0) segs.push({ id: 'cash', label: 'Liquidités', value: t.cash, color: '#8c8f9c' }); }
+  else { segs = visibleRows(t.rows).map(h => ({ id: h.id, label: h.asset.symbol, value: h.value || 0, color: colorOf(h.asset) })); tiny = t.rows.filter(isTinyRow).reduce((s, h) => s + (h.value || 0), 0); if (t.cash > 0) segs.push({ id: 'cash', label: 'Liquidités', value: t.cash, color: '#8c8f9c' }); }
   segs = segs.filter(s => s.value > 0).sort((a, b) => b.value - a.value);
-  const total = segs.reduce((s, x) => s + x.value, 0);
-  if (segs.length > 6) { const rest = segs.slice(5); segs = segs.slice(0, 5); segs.push({ id: 'rest', label: 'Autres (' + rest.length + ')', value: rest.reduce((s, x) => s + x.value, 0), color: '#575b68' }); }
+  const total = segs.reduce((s, x) => s + x.value, 0) + tiny;
+  /* les positions masquées (< 100 $) restent dans le total : leur valeur rejoint « Autres », sans être listées */
+  if (segs.length > 6) { const rest = segs.slice(5); segs = segs.slice(0, 5); segs.push({ id: 'rest', label: 'Autres (' + rest.length + ')', value: rest.reduce((s, x) => s + x.value, 0) + tiny, color: '#575b68' }); }
+  else if (tiny > 0) segs.push({ id: 'rest', label: 'Autres', value: tiny, color: '#575b68' });
   let acc = 0; const gap = segs.length > 1 ? 1 : 0;
   const arcs = segs.map((s, i) => { const len = s.value / total * 100, d = Math.max(0.3, len - gap); const c = '<circle class="seg" style="--i:' + i + ';stroke:' + s.color + '" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="' + d.toFixed(2) + ' ' + (100 - d).toFixed(2) + '" stroke-dashoffset="' + (-acc).toFixed(2) + '"/>'; acc += len; return c; }).join('');
   const key = mode + '|' + segs.map(x => x.id + ':' + (x.value / (total || 1)).toFixed(3)).join(',');
@@ -2507,7 +2509,7 @@ function marketHTML() {
     const mc = held.has(r.id) ? mcapOf(r.id) : null;
     return '<button type="button" class="row' + (hasSp ? ' spk' : '') + '" data-asset="' + esc(r.id) + '"' + (mc ? ' data-mcap="' + Math.round(mc.usd) + '"' : '') + '>' + mono(r.a) + '<span class="r-main"><span class="r-title"><span class="nm">' + esc(r.a.name) + '</span></span><span class="r-sub">' + esc(r.a.symbol) + (mc ? ' · <span class="mcap" title="Capitalisation · ' + esc(mc.src) + '">cap. ' + capStr(mc.usd) + '</span>' : '') + ' · ' + esc(srcTxt) + (when ? ' · ' + esc(when) : '') + '</span></span>' + (hasSp ? sparkSVG(pts, up) : '') + '<span class="r-right"><span class="r-val num">' + priceStr(r.q.usd) + '</span><span class="r-chg num ' + cls(ch) + '">' + (ch != null && !r.q.manual ? pct(ch) + (r.a.kind === 'equity' ? ' séance' : ' 24 h') : r.q.usd ? '—' : 'à définir') + '</span></span></button>'; };
   const hv = new Map(T().rows.map(h => [h.id, h.value || 0]));
-  const mine = sortByMcap(rows.filter(r => held.has(r.id)), r => hv.get(r.id)), watch = rows.filter(r => !held.has(r.id));
+  const tinyIds = new Set(T().rows.filter(isTinyRow).map(h => h.id)), mine = sortByMcap(rows.filter(r => held.has(r.id) && !tinyIds.has(r.id)), r => hv.get(r.id)), watch = rows.filter(r => !held.has(r.id));
   return '<div class="title rv" data-title-anchor><div><h1>Marché</h1><p>' + ids.length + ' actifs · ' + (lastRefresh ? 'actualisé ' + ago(lastRefresh) : 'cours en cache') + '</p></div><div class="btns"><button type="button" class="icon tap" data-refresh aria-label="Actualiser les cours">' + ICON.refresh + '</button><button type="button" class="icon tap" data-mktadd aria-label="Suivre un actif" data-strong="1">' + ICON.plus + '</button></div></div>' +
     '<div class="toolbar rv" style="--i:1"><label class="search">' + ICON.search + '<span class="sr">Rechercher</span><input id="mktSearch" type="search" placeholder="Rechercher un actif" value="' + esc(prefs.mktQuery || '') + '" autocomplete="off"></label></div>' +
     '<div class="stack" style="margin-top:0">' +
@@ -2543,6 +2545,7 @@ function settingsHTML() {
     div(ICONX.moon, MC.violet, 'Thème', 'Sombre par défaut, clair, ou celui de l’appareil', '') +
     '<div class="sx">' + seg('data-theme-set', [['dark', 'Sombre'], ['light', 'Clair'], ['auto', 'Auto']], prefs.theme || 'dark', 'Thème') + '</div>' +
     div(ICONX.pocket, MC.teal, 'Petites positions', 'Regroupées sous ce montant (USD) · 0 = tout', '<input class="input num" id="pocketInput" inputmode="decimal" value="' + esc(state.settings.pocket) + '" style="width:84px;text-align:right" aria-label="Seuil des petites positions en USD"><button type="button" class="btn sm" data-pocket>OK</button>') +
+    div(ICONX.eye, MC.grey, 'Masquer les positions de moins de 100\u00a0$', 'Accueil, répartition et marché' + (unit === 'chf' && fx.rate > 0 ? ' · ≈\u00a0' + money(HIDE_MIN_USD, { force: true, dec: 0 }) : '') + '. Elles comptent toujours dans le patrimoine', '<button type="button" class="toggle ' + (hideSmallOn() ? 'on' : '') + '" data-hidesmall aria-pressed="' + hideSmallOn() + '" aria-label="Masquer les positions de moins de 100 $"></button>') +
     div(ICON.refresh, MC.green, 'Actualisation automatique', 'Toutes les 2 minutes, app ouverte', '<button type="button" class="toggle ' + (prefs.autoRefresh ? 'on' : '') + '" data-auto aria-pressed="' + prefs.autoRefresh + '" aria-label="Actualisation automatique"></button>') +
     div(ICONX.tilt, MC.blue, 'Reflets à l’inclinaison', 'Le verre suit le mouvement du téléphone', '<button type="button" class="toggle ' + (prefs.tilt ? 'on' : '') + '" data-tilt aria-pressed="' + !!prefs.tilt + '" aria-label="Reflets à l’inclinaison"></button>') +
     '</section>' +
@@ -2594,6 +2597,7 @@ function bindPage(root, { draw = false } = {}) {
   on('[data-export]', () => exportBackup());
   on('[data-import]', () => { const f = $('importFile') || $('importFileGlobal'); if (f) f.click(); });
   on('[data-pocket]', () => { const v = C.n(val('pocketInput')); if (!Number.isFinite(v) || v < 0) return toast('Seuil invalide'); const next = C.clone(state); next.settings.pocket = v; if (persist(next, { undo: false })) { render(); toast('Seuil enregistré'); } });
+  on('[data-hidesmall]', () => { prefs.hideSmall = !hideSmallOn(); savePrefs(); render(); toast(hideSmallOn() ? 'Positions de moins de 100 $ masquées' : 'Toutes les positions sont affichées'); });
   on('[data-auto]', () => { prefs.autoRefresh = !prefs.autoRefresh; savePrefs(); scheduleRefresh(); render(); });
   on('[data-tilt]', () => { if (prefs.tilt) disableTilt(); else enableTilt(true); });
   on('[data-theme-set]', el => { const th = el.dataset.themeSet; if (!['dark', 'light', 'auto'].includes(th)) return; const swap = () => { prefs.theme = th; savePrefs(); render(); }; if (!quietMotion() && typeof document.startViewTransition === 'function') { const v = document.startViewTransition(swap); v.ready.catch(() => { }); v.finished.catch(() => { }); } else swap(); });
@@ -3455,6 +3459,10 @@ function accountsHTML(t) {
     '<div class="accs">' + cards + '<button type="button" class="acc new tap" data-newcash><span class="plus">' + ICON.plus + '</span>Nouvelle réserve</button></div>' +
     (accs.length ? '<div class="list" style="margin:0 -16px">' + accs.map(a => '<button type="button" class="row" data-cash="' + esc(a.id) + '">' + venueMono(a.venue, '') + '<span class="r-main"><span class="r-title">' + esc(a.venue) + '</span><span class="r-sub">Liquidités · ' + esc(a.currency) + (a.currency !== 'USD' ? ' (1 USD)' : '') + '</span></span><span class="r-right"><span class="r-val num">' + money(a.balance) + '</span><span class="r-chg num">' + (a.balance < 0 ? '<span class="down">négatif</span>' : pct(t.cash > 0 ? Math.max(0, a.balance) / t.cash * 100 : 0, false) + ' du cash') + '</span></span></button>').join('') + '</div>' : '<p class="note" style="margin:2px 0 10px">Aucune réserve. Une réserve suit le cash disponible sur une plateforme.</p>') + '</section>';
 }
+const HIDE_MIN_USD = 100;
+function hideSmallOn() { return prefs.hideSmall !== false; }
+function isTinyRow(h) { return hideSmallOn() && h && Number.isFinite(h.value) && h.value < HIDE_MIN_USD; }
+function visibleRows(rows) { return hideSmallOn() ? rows.filter(h => !isTinyRow(h)) : rows; }
 function shortDT(ts) { const d = new Date(ts), now = new Date(), same = d.getFullYear() === now.getFullYear(), today = d.toDateString() === now.toDateString(); if (today) return 'aujourd’hui · ' + d.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }); return d.toLocaleDateString('fr-CH', same ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
 function bindKeypad() {
   const pin = $('gatePin'), pad = $('keypad'); if (!pin || !pad) return;
@@ -4096,23 +4104,70 @@ const ARKSync = (() => {
     return { native, tokens, src };
   }
   async function solBalances(ctx, owner) {
-    const tokens = []; let native = null, src = 'Jupiter';
+    const tokens = [], empty = []; let native = null, src = 'Jupiter';
     try {
       const j = await fetchT(ctx, NETS.solana.jup + owner);
       native = num(j.uiAmount);
       for (const [mint, accs] of Object.entries(j.tokens || {})) {
         let bal = 0, dec = 0, acct = null; for (const a of accs || []) { bal += num(a.uiAmount); dec = num(a.decimals); if (!acct || num(a.uiAmount) > 0) acct = a.account; }
         if (bal > 0) tokens.push({ net: 'solana', address: mint, symbol: '?', name: '?', decimals: dec, balance: bal, account: acct, logo: null, rate: null });
+        else for (const a of accs || []) if (a && a.account) empty.push({ mint, account: a.account });
       }
     } catch (e) {
       src = 'RPC Solana (repli : ' + e.message + ')';
       native = num(await solRpc(ctx, 'getBalance', [owner]).then(r => r.value)) / 1e9;
       for (const programId of SOL_PROGRAMS) {
         const r = await solRpc(ctx, 'getTokenAccountsByOwner', [owner, { programId }, { encoding: 'jsonParsed' }]);
-        for (const a of (r && r.value) || []) { const i = a.account.data.parsed.info; const ui = num(i.tokenAmount.uiAmountString); if (ui > 0) tokens.push({ net: 'solana', address: i.mint, symbol: '?', name: '?', decimals: num(i.tokenAmount.decimals), balance: ui, account: a.pubkey, logo: null, rate: null }); }
+        for (const a of (r && r.value) || []) { const i = a.account.data.parsed.info; const ui = num(i.tokenAmount.uiAmountString); if (ui > 0) tokens.push({ net: 'solana', address: i.mint, symbol: '?', name: '?', decimals: num(i.tokenAmount.decimals), balance: ui, account: a.pubkey, logo: null, rate: null }); else empty.push({ mint: i.mint, account: a.pubkey }); }
       }
     }
-    return { native, tokens, src };
+    /* v3.3 : tokens déposés dans le coffre des ordres Jupiter (stop-loss, limite, DCA « Trigger V2 »). L’API des ordres
+       exige une signature du wallet (JWT) : on lit donc le coffre lui-même, en lecture seule, comme un second compte. */
+    let vault = ctx.jupVault && isSol(ctx.jupVault) && ctx.jupVault !== owner ? ctx.jupVault : null, vaultSrc = vault ? 'mémorisé' : null, vaultErr = null;
+    if (!vault && ctx.findVault !== false) { try { vault = await findJupVault(ctx, owner, empty); if (vault) vaultSrc = 'retrouvé'; } catch (e) { vaultErr = e.message; } }
+    if (vault) {
+      try {
+        const j = await fetchT(ctx, NETS.solana.jup + vault);
+        for (const [mint, accs] of Object.entries(j.tokens || {})) {
+          let bal = 0, dec = 0; for (const a of accs || []) { bal += num(a.uiAmount); dec = num(a.decimals); }
+          if (!(bal > 0)) continue;
+          const t = tokens.find(x => x.address === mint);
+          if (t) { t.balance += bal; t.orderQty = (t.orderQty || 0) + bal; }
+          else tokens.push({ net: 'solana', address: mint, symbol: '?', name: '?', decimals: dec, balance: bal, orderQty: bal, account: null, logo: null, rate: null });
+        }
+      } catch (e) { vaultErr = 'coffre Jupiter illisible : ' + e.message; }
+    }
+    return { native, tokens, src, vault, vaultSrc, vaultErr };
+  }
+  /* Dépôt dans un coffre d’ordres Jupiter : le wallet envoie un token vers un compte détenu par un autre signataire
+     de la même transaction (le coffre Privy signe), sans contrepartie. Renvoie l’adresse du coffre, sinon null. */
+  function vaultFromTx(tx, owner) {
+    if (!tx || !tx.meta || tx.meta.err || !tx.transaction || !tx.transaction.message) return null;
+    const keys = tx.transaction.message.accountKeys || [];
+    const signers = new Set(keys.filter(k => k && typeof k === 'object' && k.signer).map(k => k.pubkey));
+    const d = new Map(), add = (b, sg) => { const k = b.owner + '|' + b.mint; d.set(k, (d.get(k) || 0) + sg * num(b.uiTokenAmount && b.uiTokenAmount.uiAmountString)); };
+    for (const b of tx.meta.preTokenBalances || []) if (b.owner) add(b, -1);
+    for (const b of tx.meta.postTokenBalances || []) if (b.owner) add(b, 1);
+    const mine = [...d].filter(([k, v]) => k.startsWith(owner + '|') && Math.abs(v) > 0);
+    if (mine.length !== 1 || !(mine[0][1] < 0)) return null;
+    const mint = mine[0][0].split('|')[1], q = -mine[0][1];
+    for (const [k, v] of d) { const [o, m] = k.split('|'); if (m === mint && o !== owner && signers.has(o) && Math.abs(v - q) <= 1e-9 * Math.max(1, q)) return o; }
+    return null;
+  }
+  /* Recherche du coffre : historique court des comptes de token vidés (un token parti en ordre laisse son compte à 0). */
+  async function findJupVault(ctx, owner, empty, maxTx = 16) {
+    let seen = 0;
+    for (const e of (empty || []).slice(0, 8)) {
+      if (STABLE.solana[e.mint] || WRAPPED.solana[e.mint]) continue;
+      const sigs = await solRpc(ctx, 'getSignaturesForAddress', [e.account, { limit: 6 }]);
+      for (const sg of Array.isArray(sigs) ? sigs : []) {
+        if (sg.err || seen++ >= maxTx) continue;
+        let tx = null; try { tx = await solRpc(ctx, 'getTransaction', [sg.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]); } catch { continue; }
+        const v = vaultFromTx(tx, owner); if (v) return v;
+      }
+      if (seen >= maxTx) break;
+    }
+    return null;
   }
 
   /* ---------- identification : DexScreener (nom, symbole, logo, cours, liquidité, capitalisation) ---------- */
@@ -4191,7 +4246,7 @@ const ARKSync = (() => {
     return { rows, cursor: { block: maxBlock, at: Date.now() }, complete: txs.complete && tts.complete };
   }
   /* ---------- historique Solana : signatures du wallet, puis deltas par transaction (jsonParsed) ---------- */
-  async function solHistory(ctx, owner, cursor, maxTx = 250) {
+  async function solHistory(ctx, owner, cursor, maxTx = 250, { any = false } = {}) {
     const sigs = []; let before = null;
     for (let p = 0; p < 6; p++) {
       const opt = { limit: 1000 }; if (before) opt.before = before; if (cursor && cursor.sig) opt.until = cursor.sig;
@@ -4200,7 +4255,7 @@ const ARKSync = (() => {
     }
     /* le RPC de repli (publicnode) ne garde qu’un historique récent : on le signale comme partiel */
     const archive = ctx.solUsed === NETS.solana.rpc[0];
-    const ok = sigs.filter(s => !s.err).slice(0, maxTx), rows = [];
+    const ok = sigs.filter(s => !s.err).slice(0, maxTx), rows = []; let vaultSeen = null;
     for (const s of ok) {
       let tx = null; try { tx = await solRpc(ctx, 'getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]); } catch { continue; }
       if (!tx || !tx.meta || tx.meta.err) continue;
@@ -4211,16 +4266,18 @@ const ARKSync = (() => {
       for (const b of tx.meta.preTokenBalances || []) if (b.owner === owner) bal.set(b.mint, (bal.get(b.mint) || 0) - num(b.uiTokenAmount && b.uiTokenAmount.uiAmountString));
       for (const b of tx.meta.postTokenBalances || []) if (b.owner === owner) bal.set(b.mint, (bal.get(b.mint) || 0) + num(b.uiTokenAmount && b.uiTokenAmount.uiAmountString));
       for (const [m, d] of bal) if (Math.abs(d) > 0) { e.toks.set(m, d); e.meta[m] = { symbol: '?', name: '', logo: null }; if (d < 0) e.sentToken = true; }
-      if (e.own || e.sentToken) rows.push(e);
+      const v = !any && e.sentToken ? vaultFromTx(tx, owner) : null; if (v) { e.jupDeposit = v; vaultSeen = vaultSeen || v; }
+      if (e.own || e.sentToken || any) rows.push(e);
     }
-    return { rows, cursor: { sig: sigs.length ? sigs[0].signature : (cursor && cursor.sig) || null, at: Date.now() }, complete: archive && sigs.filter(s => !s.err).length <= maxTx, partialReason: archive ? (sigs.filter(s => !s.err).length > maxTx ? 'plus de ' + maxTx + ' transactions : les plus récentes seulement' : null) : 'RPC de repli à historique court' };
+    return { vault: vaultSeen, rows, cursor: { sig: sigs.length ? sigs[0].signature : (cursor && cursor.sig) || null, at: Date.now() }, complete: archive && sigs.filter(s => !s.err).length <= maxTx, partialReason: archive ? (sigs.filter(s => !s.err).length > maxTx ? 'plus de ' + maxTx + ' transactions : les plus récentes seulement' : null) : 'RPC de repli à historique court' };
   }
 
   /* ---------- décodage : achat ou vente, prix réel de la contrepartie ---------- */
   async function decode(ctx, net, rows, histPx, gtPx) {
-    const out = [], skipped = { approvals: 0, transfers: 0, vault: 0, tokenToken: 0, unpriced: 0 };
+    const out = [], skipped = { approvals: 0, transfers: 0, vault: 0, tokenToken: 0, unpriced: 0, order: 0 };
     const nat = NETS[net].native;
     for (const e of rows.sort((a, b) => a.at - b.at)) {
+      if (e.jupDeposit) { skipped.order++; continue; }
       const toks = [...e.toks.entries()].filter(([, d]) => Math.abs(d) > 0);
       let usd = 0, cpt = [], others = [];
       for (const [k, d] of toks) { if (STABLE[net][k]) { usd += d; cpt.push(STABLE[net][k]); } else if (WRAPPED[net][k]) { e.native += d; } else others.push([k, d]); }
@@ -4266,9 +4323,10 @@ const ARKSync = (() => {
     const one = async (net, addr) => {
       const st = res.nets[net] = { label: NETS[net].label, ok: false, msg: 'lecture…', history: null };
       try {
-        const b = NETS[net].kind === 'evm' ? await evmBalances(ctx, net, addr, watch) : await solBalances(ctx, addr);
+        const b = NETS[net].kind === 'evm' ? await evmBalances(ctx, net, addr, watch) : await solBalances({ ...ctx, jupVault: wallet.jupVault || store.jupVault || null }, addr);
         res.balances.push({ net, native: b.native, tokens: b.tokens });
         st.ok = true; st.src = b.src; st.msg = b.tokens.length + ' tokens lus';
+        if (net === 'solana') { if (b.vault) { res.jupVault = b.vault; const n = b.tokens.filter(t => t.orderQty > 0 && !STABLE.solana[t.address]).length; st.order = { vault: b.vault, src: b.vaultSrc, tokens: n }; st.msg += n ? ' · ' + n + ' en ordre Jupiter' : ''; } if (b.vaultErr) st.orderErr = b.vaultErr; }
       } catch (e) { st.msg = e.message || 'erreur'; return; }
       if (!history) return;
       try {
@@ -4276,6 +4334,13 @@ const ARKSync = (() => {
         const h = NETS[net].kind === 'evm' ? await evmHistory(ctx, net, addr, cur) : await solHistory(ctx, addr, cur);
         const d = await decode(ctx, net, h.rows, histPx, gtPx);
         res.ops.push(...d.ops); res.cursors[ck] = h.cursor;
+        if (net === 'solana' && h.vault && !res.jupVault) res.jupVault = h.vault;
+        /* exécutions des ordres Jupiter : elles ont lieu dans le coffre (token vendu, USDC reçu), pas dans le wallet */
+        const vlt = net === 'solana' ? res.jupVault : null;
+        if (vlt) {
+          try { const vk = ck + ':vault', vh = await solHistory(ctx, vlt, store.cursor && store.cursor[vk], 120, { any: true }); const vd = await decode(ctx, net, vh.rows, histPx, gtPx); for (const o of vd.ops) o.order = true; res.ops.push(...vd.ops); res.cursors[vk] = vh.cursor; d.ops.push(...vd.ops); }
+          catch { /* historique du coffre illisible : le contrôle de solde reste juste */ }
+        }
         st.history = { ok: true, ops: d.ops.length, skipped: d.skipped, complete: h.complete, partial: h.complete ? null : (h.partialReason || 'pages limitées'), rows: h.rows.length };
       } catch (e) { st.history = { ok: false, msg: e.message || 'erreur' }; }
     };
@@ -4439,7 +4504,7 @@ const ARKSync = (() => {
   }
   /* Point de référence après un ajustement ignoré ou réglé autrement (coffre, ordre) : l’écart est absorbé. */
   function absorb(store, line) { store.refs = store.refs || {}; const k = line.gkey; const prev = store.refs[k] ? num(store.refs[k].off) : 0; store.refs[k] = { off: prev + line.diff, bal: line.onchain, at: Date.now() }; }
-  return { MIN_USD, NETS, STABLE, WRAPPED, isEvm, isSol, mask, units, looksSpam, fetchT, readWallet, decode, evmHistory, solHistory, evmBalances, solBalances, dexInfo, matchAsset, dedupe, defaultSince, proposals, txFields, newAsset, absorb, venueQty };
+  return { MIN_USD, NETS, STABLE, WRAPPED, isEvm, isSol, mask, units, looksSpam, fetchT, readWallet, decode, evmHistory, solHistory, evmBalances, solBalances, vaultFromTx, findJupVault, dexInfo, matchAsset, dedupe, defaultSince, proposals, txFields, newAsset, absorb, venueQty };
 })();
 const WALLETS_KEY = 'ark.nuit.wallets', PRESYNC_KEY = 'ark.local.v2.pre-sync', LOGOS_KEY = 'ark.nuit.logos';
 let lastRefused = [], walletMem = null, syncBusy = null, syncEdits = new Map(), syncView = null, syncSheetOpen = false;
@@ -4477,13 +4542,16 @@ async function syncWallets({ silent = false } = {}) {
     for (const w of list) {
       const sub = walletSub(w.id);
       let r;
-      try { r = await ARKSync.readWallet(syncCtx(), w, sub, state); } catch (e) { out.nets[w.id + ':x'] = { label: w.name, ok: false, msg: e.message || 'erreur' }; continue; }
+      const vaultQuiet = !w.jupVault && !sub.jupVault && sub.jupVaultMiss && Date.now() - sub.jupVaultMiss < 6 * 3600e3;
+      try { r = await ARKSync.readWallet({ ...syncCtx(), findVault: !vaultQuiet }, w, sub, state); } catch (e) { out.nets[w.id + ':x'] = { label: w.name, ok: false, msg: e.message || 'erreur' }; continue; }
       const old = sub.snap && Array.isArray(sub.snap.ops) ? sub.snap.ops : [];
       const keyOf = o => 'h:' + o.net + ':' + o.hash + ':' + o.token.address;
       const ops = new Map(old.map(o => [o.key || keyOf(o), o]));
       for (const o of r.ops) { o.key = keyOf(o); ops.set(o.key, o); }
       /* les réseaux dont l’historique a échoué gardent leur ancien curseur */
       for (const [ck, cur] of Object.entries(r.cursors)) { const net = ck.split(':')[1]; if (r.nets[net] && r.nets[net].history && r.nets[net].history.ok) sub.cursor[ck] = cur; }
+      /* coffre des ordres Jupiter : mémorisé une fois trouvé (adresse publique, locale comme les autres) */
+      if (r.jupVault) { sub.jupVault = r.jupVault; delete sub.jupVaultMiss; } else if (r.nets.solana && r.nets.solana.ok && !w.jupVault && !sub.jupVault && !vaultQuiet) sub.jupVaultMiss = Date.now();
       const okBal = r.balances.filter(b => r.nets[b.net] && r.nets[b.net].ok);
       const prevBal = sub.snap && Array.isArray(sub.snap.balances) ? sub.snap.balances.filter(b => !okBal.some(x => x.net === b.net)) : [];
       sub.snap = { at: Date.now(), ops: [...ops.values()].slice(-3000), balances: [...okBal, ...prevBal], nets: r.nets, native: r.native };
@@ -4638,7 +4706,7 @@ function syncLoadingHTML() {
 }
 function netsHTML() {
   const s = walletsStore(), chips = [];
-  for (const w of s.wallets.filter(walletReady)) { const sub = walletSub(w.id); for (const [net, st] of Object.entries((sub.snap && sub.snap.nets) || {})) { const h = st.history; const okH = !h || h.ok; chips.push('<span class="nchip sync-net' + (st.ok && okH ? '' : ' bad') + '" title="' + esc((st.src || '') + (h && h.msg ? ' · ' + h.msg : '')) + '">' + (st.ok && okH ? ICONF.check : '<span class="warn-i" aria-hidden="true">!</span>') + esc(st.label) + '<small>' + esc(!st.ok ? st.msg : h && !h.ok ? 'historique : ' + h.msg : (h ? h.ops + ' swap' + (h.ops > 1 ? 's' : '') + (h.partial ? ' · historique partiel' : '') : st.msg)) + '</small></span>'); } }
+  for (const w of s.wallets.filter(walletReady)) { const sub = walletSub(w.id); for (const [net, st] of Object.entries((sub.snap && sub.snap.nets) || {})) { const h = st.history; const okH = !h || h.ok; chips.push('<span class="nchip sync-net' + (st.ok && okH ? '' : ' bad') + '" title="' + esc((st.src || '') + (h && h.msg ? ' · ' + h.msg : '')) + '">' + (st.ok && okH ? ICONF.check : '<span class="warn-i" aria-hidden="true">!</span>') + esc(st.label) + '<small>' + esc(!st.ok ? st.msg : h && !h.ok ? 'historique : ' + h.msg : (h ? h.ops + ' swap' + (h.ops > 1 ? 's' : '') + (h.partial ? ' · historique partiel' : '') : st.msg) + (st.order && st.order.tokens ? ' · ' + st.order.tokens + ' en ordre Jupiter' : '')) + '</small></span>'); } }
   return chips.length ? '<div class="sync-nets" role="list">' + chips.join('') + '</div>' : '';
 }
 function renderSyncSheet() {
@@ -4670,7 +4738,7 @@ function renderSyncSheet() {
     try { const ready = lines.filter(l => { const c = lineDefaults(l).choice; return c && c !== 'vault'; }); const { next, rows } = buildSyncState(ready); imp = syncImpact(next, rows).map(x => { const as = x.asset; return '<div class="sync-imp-r">' + mono(as, 'xs') + '<span><b>' + esc(as.symbol) + '</b><small>' + x.n + ' opération' + (x.n > 1 ? 's' : '') + '</small></span><span class="num">' + qtyStr(x.qb) + ' → ' + qtyStr(x.qa) + '<small>coût ' + money(x.cb, { u: 'usd', force: true }) + ' → ' + money(x.ca, { u: 'usd', force: true }) + ' · PRU ' + (x.pb ? priceStr(x.pb, 'usd') : '—') + ' → ' + (x.pa ? priceStr(x.pa, 'usd') : '—') + '</small></span></div>'; }).join(''); } catch (e) { imp = '<p class="note">' + esc(e.message) + '</p>'; }
     html += '<h3 class="group-t">Impact si tu valides tout</h3><div class="sync-imp card">' + (imp || '<p class="note">Choisis une option pour les écarts ci-dessus.</p>') + '</div>';
   }
-  html += '<p class="note sync-lim">Lecture seule : aucune connexion de wallet, aucune signature. Seuls les montants de plus de 100 $ sont retenus ; spam, approbations et poussière sont ignorés. Les tokens déposés dans un coffre ou un ordre (stop-loss Jupiter, staking…) ne sont plus dans le wallet : un solde plus bas n’est jamais vendu sans ton choix. La contrepartie d’un swap (ETH, SOL, USDC) n’est pas enregistrée, comme dans tes saisies. Frais de gaz non comptés.</p>';
+  html += '<p class="note sync-lim">Lecture seule : aucune connexion de wallet, aucune signature. Seuls les montants de plus de 100 $ sont retenus ; spam, approbations et poussière sont ignorés. Les tokens en ordre Jupiter (stop-loss, limite) sont lus dans leur coffre et comptés dans le solde ; ceux d’un autre coffre (staking…) ne sont plus dans le wallet : un solde plus bas n’est jamais vendu sans ton choix. La contrepartie d’un swap (ETH, SOL, USDC) n’est pas enregistrée, comme dans tes saisies. Frais de gaz non comptés.</p>';
   html += '<div class="sync-foot">' + (s.undo ? '<button type="button" class="btn sm ghost" data-syncundo>' + ICONX.undo + 'Annuler la dernière synchro</button>' : '') + (lines.length ? '<button type="button" class="btn lg-primary glass lens" data-lens="primary" data-syncall><span>Tout valider (' + lines.filter(l => lineDefaults(l).choice).length + ')</span></button>' : '') + '</div>';
   body.innerHTML = html;
   bindSyncSheet(body, lines);
@@ -4682,10 +4750,12 @@ function syncLineHTML(l) {
   const venues = venueChoices().filter(v => v.toLowerCase() !== String(l.venue).toLowerCase());
   let head;
   if (l.kind === 'op') head = '<div class="sync-lh"><span class="tag">' + sideWord(l.side) + '</span><span class="num sync-q">' + qtyStr(C.n(d.qty)) + '</span><span class="num sync-v">' + val$ + '</span></div><small class="sync-meta">' + esc(when) + ' · ' + priceStr(C.n(d.price), 'usd') + (l.cpt ? ' · ' + esc(l.cpt) : '') + '</small>' +
+    (l.order ? '<small class="sync-meta sync-order">Exécution d’un ordre Jupiter</small>' : '') +
     (l.part ? '<small class="sync-meta">Complément : ' + qtyStr(l.part.covered) + ' déjà saisis dans l’app, ' + qtyStr(l.part.of) + ' sur la chaîne</small>' : '') +
     (l.otherContract ? '<small class="sync-meta">Autre contrat que celui suivi dans l’app (ancienne version du token ?)</small>' : '') +
     (l.check ? '<p class="sync-q2">À vérifier : avec cette ligne, la quantité de l’app ne correspondrait plus au solde sur la chaîne. Elle est peut-être déjà saisie à une autre date.</p><div class="seg sync-seg" role="group" aria-label="Confirmer"><button type="button" data-choice="' + l.side + '" class="' + (d.choice === l.side ? 'on' : '') + '" aria-pressed="' + (d.choice === l.side) + '">' + (l.side === 'buy' ? 'Confirmer l’achat' : 'Confirmer la vente') + '</button></div>' : '');
   else head = '<div class="sync-lh"><span class="tag warn">Écart</span><span class="num sync-q">' + (l.diff > 0 ? '+' : '−') + qtyStr(Math.abs(l.diff)) + '</span><span class="num sync-v">' + val$ + '</span></div><small class="sync-meta">Sur la chaîne ' + qtyStr(l.onchain) + ' · dans l’app ' + qtyStr(l.app) + (l.pending ? ' · ' + (l.pending > 0 ? '+' : '−') + qtyStr(Math.abs(l.pending)) + ' proposés' : '') + '</small>' +
+    (l.token && l.token.orderQty > 0 ? '<small class="sync-meta sync-order">' + (Math.abs(l.token.orderQty - l.onchain) <= 1e-9 * Math.max(1, l.onchain) ? 'Tout' : 'Dont ' + qtyStr(l.token.orderQty)) + ' en ordre Jupiter (stop-loss ou limite) : bloqué hors du wallet, toujours à toi</small>' : '') +
     '<p class="sync-q2">' + (l.diff < 0 ? 'Solde plus bas sur la chaîne : vente, transfert ou coffre ?' : (l.assetId ? 'Solde plus haut sur la chaîne : achat ou transfert entrant ?' : 'Nouveau token dans le wallet : achat ou transfert entrant ?')) + '</p>' +
     '<div class="seg sync-seg" role="group" aria-label="Type d’écart">' + (l.diff < 0 ? [['sell', 'Vente'], ['transfer-out', 'Transfert'], ['vault', 'Coffre']] : [['buy', 'Achat'], ['transfer-in', 'Transfert']]).map(([k, t]) => '<button type="button" data-choice="' + k + '" class="' + (d.choice === k ? 'on' : '') + '" aria-pressed="' + (d.choice === k) + '">' + t + '</button>').join('') + '</div>';
   const isT = String(d.choice).startsWith('transfer');
@@ -4738,18 +4808,21 @@ function openWalletEdit(id) {
   const chain = c => '<div class="irow"><span class="il">' + esc(ARKSync.NETS[c].label) + '</span><button type="button" class="toggle ' + ((w.evmChains || []).includes(c) ? 'on' : '') + '" data-chain="' + c + '" aria-pressed="' + (w.evmChains || []).includes(c) + '" aria-label="Lire ' + esc(ARKSync.NETS[c].label) + '"></button></div>';
   openSheet(id ? w.name : 'Nouveau wallet', ilist(field('wName', 'Nom', w.name, 'maxlength="40" autocomplete="off"') + venueSelect('wVenue', 'Plateforme dans l’app', w.venue)) +
     '<h3 class="group-t">Adresse EVM</h3>' + ilist(field('wEvm', 'Adresse', w.evm, 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…"') + chain('robinhood') + chain('base')) +
-    '<h3 class="group-t">Adresse Solana</h3>' + ilist(field('wSol', 'Adresse', w.sol, 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Compte Solana du wallet"')) +
+    '<h3 class="group-t">Adresse Solana</h3>' + ilist(field('wSol', 'Adresse', w.sol, 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Compte Solana du wallet"') + field('wJup', 'Coffre Jupiter', w.jupVault || (id && s.w[id] && s.w[id].jupVault) || '', 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Trouvé tout seul"')) +
+    '<p class="note">Coffre Jupiter (facultatif) : compte où partent les tokens d’un ordre stop-loss ou limite. La synchro le retrouve seule ; sinon colle ici son adresse publique.</p>' +
     '<p class="note">Adresses publiques uniquement, jamais de phrase secrète ni de clé privée. Elles restent sur cet appareil (clé locale) et ne sortent pas dans l’export.</p>' +
     (id ? '<div class="ilist" style="margin-top:12px"><button type="button" class="irow danger-row" id="wDel"><span class="il">Retirer ce wallet</span></button></div>' : '') + primaryBtn('Enregistrer'), {
     onOpen(form) { bindVenue(form); form.querySelectorAll('[data-chain]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); const d = $('wDel'); if (d) d.onclick = () => { if (!d.dataset.confirm) { d.dataset.confirm = '1'; d.querySelector('.il').textContent = 'Confirmer : retirer ' + w.name; return; } s.wallets = s.wallets.filter(x => x.id !== id); delete s.w[id]; if (!s.wallets.length) walletMem = null; saveWallets(); walletMem = null; closeSheet(); render(); toast('Wallet retiré (aucune donnée du portefeuille touchée)'); }; },
     submit(form) {
-      const evm = val('wEvm').trim(), sol = val('wSol').trim(), chains = [...form.querySelectorAll('[data-chain].on')].map(b => b.dataset.chain);
+      const evm = val('wEvm').trim(), sol = val('wSol').trim(), jup = ($('wJup') ? val('wJup') : '').trim(), chains = [...form.querySelectorAll('[data-chain].on')].map(b => b.dataset.chain);
       C.check(!evm || ARKSync.isEvm(evm), 'Adresse EVM invalide (0x suivi de 40 caractères).');
       C.check(!sol || ARKSync.isSol(sol), 'Adresse Solana invalide.');
+      C.check(!jup || (ARKSync.isSol(jup) && jup !== sol), 'Adresse du coffre Jupiter invalide.');
       C.check(evm || sol, 'Ajoute au moins une adresse.');
       C.check(!evm || chains.length, 'Choisis au moins un réseau EVM.');
       const name = val('wName').trim() || 'Wallet', venue = val('wVenue').trim() || 'MetaMask';
       const nw = { id: id || 'w' + C.uid().slice(0, 8), name: name.slice(0, 40), venue: venue.slice(0, 160), evm, evmChains: chains, sol };
+      if (jup && !(id && s.w[id] && s.w[id].jupVault === jup)) nw.jupVault = jup;
       const old = s.wallets.find(x => x.id === id);
       if (old && (old.evm !== evm || old.sol !== sol)) delete s.w[id];
       s.wallets = id ? s.wallets.map(x => x.id === id ? nw : x) : [...s.wallets, nw];
