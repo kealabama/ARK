@@ -859,6 +859,58 @@ details.more .gbtns{margin:0 10px 8px}
 }
 body.quiet .lseg>.thumb,body.quiet .lseg>.lthumb{transition:none}
 
+/* ---- v3.2 : synchronisation des wallets (verre neutre ; vert et rouge réservés aux gains et pertes) ---- */
+.qa-c{position:relative}
+.sbadge{position:absolute;top:-4px;right:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:11.5px;font-style:normal;font-weight:800;line-height:1;color:var(--bg,#05060a);background:var(--hi);box-shadow:0 0 0 2px var(--bg,#05060a),0 4px 10px rgba(0,0,0,.3);pointer-events:none}
+.glass-soft{border:1px solid transparent;border-radius:22px;background:radial-gradient(120% 95% at 30% 0%,var(--lgS),rgba(255,255,255,0) 60%) padding-box,linear-gradient(180deg,var(--lgT),var(--lgB)) padding-box,var(--lg-rim) border-box;box-shadow:var(--lg-shadow)}
+.sync-body{min-width:0}
+.sync-load,.sync-err,.sync-empty{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 18px;margin:6px 0 10px}
+.sync-load b,.sync-err b,.sync-empty b{font-size:16px;font-weight:700}
+.sync-load small,.sync-err small,.sync-empty small{font-size:13px;color:var(--mute);line-height:1.45;max-width:30em}
+.sync-err .btn{margin-top:6px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--fill3);border-top-color:var(--hi);animation:syncspin .9s linear infinite}
+@keyframes syncspin{to{transform:rotate(360deg)}}
+.sync-nets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.sync-net{flex:0 1 auto;max-width:100%;min-height:34px;padding:4px 12px 4px 10px;gap:6px;white-space:normal;line-height:1.2}
+.sync-net small{display:block;font-size:11.5px;font-weight:550;color:var(--mute)}
+.sync-net .ick{flex:none;opacity:.9}
+.sync-net.bad{color:var(--text)}
+.warn-i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--fill3)}
+.sync-first{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 12px 12px 16px;margin:8px 0 4px}
+.sync-first b{display:block;font-size:14.5px}.sync-first small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.sync-first .btn{min-height:40px;padding:0 14px;font-size:13.5px}
+.sync-g{margin:16px 0 0;border-radius:24px;background:var(--fill);box-shadow:inset 0 0 0 .5px var(--line);overflow:hidden}
+.sync-gh{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px 8px}
+.sync-gh b{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sync-gh small{display:block;font-size:12.5px;color:var(--mute)}
+.sync-l{padding:10px 14px 12px;box-shadow:inset 0 .5px 0 var(--line2);min-width:0}
+.sync-lh{display:flex;align-items:center;gap:8px;min-width:0}
+.sync-q{font-size:16px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-v{margin-left:auto;font-size:15px;font-weight:650;color:var(--soft);white-space:nowrap}
+.sync-meta,.sync-src{display:block;font-size:12.5px;color:var(--mute);margin-top:3px;line-height:1.35;overflow-wrap:anywhere}
+.sync-src{color:var(--faint)}
+.mono-h{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.sync-q2{font-size:13.5px;font-weight:600;margin:8px 0 6px;line-height:1.35}
+.sync-seg{margin:4px 0 2px}
+.sync-seg button{font-size:13.5px}
+.sync-edit{margin:10px 0 2px}
+.sync-edit .irow{min-height:46px}
+.sync-btns{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:10px}
+.sync-btns .btn{min-height:40px;padding:0 10px;font-size:13.5px}
+.sync-imp{padding:4px 0}
+.sync-imp-r{display:grid;grid-template-columns:auto minmax(0,.8fr) minmax(0,1.6fr);align-items:center;gap:10px;padding:9px 14px}
+.sync-imp-r+.sync-imp-r{box-shadow:inset 0 .5px 0 var(--line2)}
+.sync-imp-r b{display:block;font-size:14px}.sync-imp-r small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35}
+.sync-imp-r>.num{text-align:right;font-size:13.5px;font-weight:650;min-width:0;overflow-wrap:anywhere}
+.coin.xs{width:26px;height:26px}.coin.xs.txt{font-size:9.5px}
+.sync-lim{margin-top:14px!important}
+.sync-foot{position:sticky;bottom:-18px;z-index:2;display:grid;gap:8px;margin:12px -18px -18px;padding:12px 18px 18px;background:linear-gradient(180deg,transparent,var(--card-solid) 30%)}
+:root[data-theme=light] .sync-foot{background:linear-gradient(180deg,rgba(250,251,254,0),#fafbfe 30%)}
+.sync-foot .btn.lg-primary{width:100%}
+.sheet>.grab{margin:0 -18px} /* la feuille v3b a 18 px de marge : la poignée débordait de 2 px */
+.irow>.toggle{margin-left:auto}
+.danger-row{width:100%;text-align:left}.danger-row .il{color:var(--down)}
+
 /* === MARQUE ARK : seule exception dorée (logo arkMark, mot ARK, écran de verrou) === */
 :root{--metal:linear-gradient(110deg,#ad7730 0%,#e7bd67 25%,#fff0c2 48%,#d4a24b 75%,#edcc88)}
 .brand-word,.gate h1{background:var(--metal);background-clip:text;-webkit-background-clip:text;color:transparent}
@@ -1301,7 +1353,7 @@ return arkMark;})();
 /* ARK Nuit — noyau de données et de calcul. Aucune dépendance au DOM : testable sous node. */
 const ARKCore = (() => {
 'use strict';
-const VERSION = 'verre-3.1';
+const VERSION = 'verre-3.2';
 const KEYS = {
   state: 'ark.local.v2', old: 'ark.local.v1', vela: 'vela.local.v1', prices: 'ark.local.prices.v2',
   lock: 'ark.local.lock.v1', velaLock: 'vela.local.lock.v1', milestones: 'ark.milestones.v2', unit: 'ark.unit',
@@ -1933,8 +1985,12 @@ function heroHTML(usd) {
 }
 function colorOf(a) { if (a.color) return a.color; let h = 0; for (const c of String(a.id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 const LOGOS = typeof ARK_LOGOS !== 'undefined' ? ARK_LOGOS : { coins: {}, platforms: {} };
-function logoOf(a) { const id = C.canon(a.id); const img = LOGOS.coins[id] || LOGOS.coins[a.id] || (typeof a.logo === 'string' && /^data:image\/|^https:\/\//.test(a.logo) ? a.logo : null); return img; }
-/* Pièce : vrai logo de l'actif (repris de l'original), sinon monogramme doré. */
+function logoOf(a) {
+  const id = C.canon(a.id);
+  if (logoCache == null) { const j = ls.json(LOGOS_KEY); logoCache = j && typeof j === 'object' ? j : {}; }
+  const img = LOGOS.coins[id] || LOGOS.coins[a.id] || (typeof logoCache[id] === 'string' && /^data:image\//.test(logoCache[id]) ? logoCache[id] : null) || (typeof a.logo === 'string' && /^data:image\/|^https:\/\//.test(a.logo) ? a.logo : null);
+  return img;
+}
 function mono(a, size = '') {
   const img = logoOf(a), badge = a.kind === 'equity' ? '<i class="badge" title="Action">A</i>' : '';
   if (img) return '<span class="coin ' + size + '" data-coin="' + esc(C.canon(a.id)) + '"><img src="' + img + '" alt="" width="42" height="42" decoding="async" draggable="false">' + badge + '</span>';
@@ -2128,7 +2184,7 @@ function render() {
     bindPage(main, { draw });
   } catch (e) { main.innerHTML = '<div class="banner err">Affichage impossible : ' + esc(e.message) + '</div>'; if (typeof console !== 'undefined') console.error(e); }
   { const hero = main.querySelector('.chart-card') || main.querySelector('.hero'); if (nbox && hero && route.page === 'home') { hero.after(nbox); nbox.classList.add('in-home'); } else if (nbox) nbox.classList.remove('in-home'); }
-  placeThumbs(main); mountDonut(main); fxScan(main);
+  placeThumbs(main); mountDonut(main); fxScan(main); syncBadge();
   if (route.page === 'home' && !introHold) {
     const total = T().total, q = quietMotion();
     if (!q && animate) runCounters(0, total, 1500, 120, true);
@@ -2480,6 +2536,7 @@ function settingsHTML() {
     row('data-import', ICONX.up, MC.blue, 'Importer', 'Aperçu détaillé avant de remplacer') +
     row('data-csv', ICONX.table, MC.grey, 'CSV des mouvements', 'Pour un tableur') +
     '<input type="file" id="importFile" accept="application/json,.json" hidden></section>' +
+    walletsSettingsHTML(sq, row, div) +
     '<h3 class="group-t">Affichage</h3><section class="card rv" style="--i:3">' +
     div(ICONX.coins, MC.hi, 'Devise', fx.rate > 0 ? '1 USD = ' + fx.rate.toFixed(4) + ' CHF · ' + esc(fx.src) : 'Taux USD/CHF pas encore chargé', '') +
     '<div class="sx">' + seg('data-unit', [['usd', 'USD'], ['chf', 'CHF'], ['btc', 'BTC']], unit, 'Devise') + '</div>' +
@@ -2556,6 +2613,7 @@ function bindPage(root, { draw = false } = {}) {
   const v1 = root.querySelector('#actVenue'); if (v1) v1.onchange = () => { prefs.actVenue = v1.value; savePrefs(); render(); };
   const a1 = root.querySelector('#actAsset'); if (a1) a1.onchange = () => { prefs.actAsset = a1.value; savePrefs(); render(); };
   const file = root.querySelector('#importFile'); if (file) file.onchange = onImportFile;
+  walletsBind(root);
   // courbes
   const hc = root.querySelector('#homeChart');
   if (hc) {
@@ -2712,9 +2770,7 @@ function openTx(id = null, preset = {}) {
         aid = 'custom-' + C.uid(); const ca = { id: aid, symbol, name, kind, custom: true }; if (kind === 'equity') { ca.yahoo = symbol; ca.exchange = 'NASDAQ'; } next.customAssets.push(ca);
       }
       const executedAt = edit && localInput(Date.parse(edit.executedAt)) === date ? edit.executedAt : new Date(date).toISOString();
-      const seq = Math.max(0, ...state.txs.map(t => t.sequence || 0), ...state.cashEvents.map(t => t.sequence || 0)) + 1;
-      const row = { ...(edit || {}), id: edit ? edit.id : C.uid(), sequence: edit ? (edit.sequence ?? 0) : seq, assetId: aid, side, quantity: q, priceUsd: px, feeUsd: fee, venue, toVenue: side === 'transfer' ? val('fTo').trim() : null, note: val('fNote').trim(), executedAt, cashAccountId: (edit && edit.legacy) || side === 'transfer' ? null : val('fCash') || null, legacy: edit ? edit.legacy || false : false };
-      if (!edit && Math.abs(Date.now() - Date.parse(executedAt)) < 300000) { const b = Q('bitcoin'); if (b.usd && !b.stale && !b.estimated) row.btcRate = b.usd; }
+      const row = makeTxRow(next, { assetId: aid, side, quantity: q, priceUsd: px, feeUsd: fee, venue, toVenue: side === 'transfer' ? val('fTo').trim() : null, note: val('fNote').trim(), executedAt, cashAccountId: (edit && edit.legacy) || side === 'transfer' ? null : val('fCash') || null }, edit);
       if (edit) next.txs = next.txs.map(t => t.id === id ? row : t); else next.txs.push(row);
       commit(next, edit ? 'Mouvement modifié' : 'Mouvement ajouté');
     }
@@ -2962,6 +3018,8 @@ function openLock() {
     async submit() { if (rec) C.check(await hashPin(rec.salt, val('oldPin')) === rec.hash, 'Code actuel incorrect.'); const pin = val('newPin'); C.check(pin.length >= 4, 'Utilise au moins 4 caractères.'); C.check(pin === val('againPin'), 'Les codes ne correspondent pas.'); const salt = C.uid(), hash = await hashPin(salt, pin); ls.set(K.lock, JSON.stringify({ salt, hash, at: Date.now() })); closeSheet(); render(); toast('Code enregistré'); }
   });
 }
+/* Fabrique d’une transaction de l’historique : partagée par la feuille Nouvelle transaction et la synchro des wallets
+   (même numérotation, même taux BTC, mêmes champs schéma 2). */
 /* ---------- réseau : cours, historique, change ---------- */
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 function hostPaused(host) { const b = backoff[host]; return b && b.until > Date.now() ? b.until : 0; }
@@ -3013,7 +3071,7 @@ async function refreshPrices(manual = false) {
   const run = async (host, fn) => { try { const n = await fn(); counts[host] = (counts[host] || 0) + (n || 0); logSource(host, true, counts[host] + ' cours'); } catch (e) { if (!(counts[host] > 0)) logSource(host, false, e.message || 'erreur'); } };
   refreshing = (async () => {
     renderSync();
-    const cg = all.filter(a => a.cg && a.kind !== 'equity'), dex = all.filter(a => a.dex && a.dexChain), eq = all.filter(a => a.kind === 'equity' && (a.yahoo || a.symbol));
+    const cg = all.filter(a => a.cg && a.kind !== 'equity'), dex = all.map(a => a.solMint && !a.dex ? { ...a, dex: a.solMint, dexChain: 'solana' } : a).filter(a => a.dex && a.dexChain), eq = all.filter(a => a.kind === 'equity' && (a.yahoo || a.symbol));
     await Promise.all([
       cg.length && run('CoinGecko', async () => { const j = await fetchJSON('CoinGecko', 'https://api.coingecko.com/api/v3/simple/price?ids=' + cg.map(a => encodeURIComponent(a.cg)).join(',') + '&vs_currencies=usd&include_24hr_change=true&include_market_cap=true'); let n = 0; for (const a of cg) { const r = j[a.cg]; if (r && accept(a.id, r.usd, 'CoinGecko', r.usd_24h_change)) { n++; cap(a.id, r.usd_market_cap, 'CoinGecko'); } } return n; }),
       ...[...new Set(dex.map(a => a.dexChain))].map(chain => run('DexScreener', async () => { const list = dex.filter(a => a.dexChain === chain && !a.cg); if (!list.length) return 0; let n = 0; for (let i = 0; i < list.length; i += 25) { const grp = list.slice(i, i + 25); const rows = await fetchJSON('DexScreener', 'https://api.dexscreener.com/tokens/v1/' + encodeURIComponent(chain) + '/' + grp.map(a => a.dex).join(',')); C.check(Array.isArray(rows), 'réponse inattendue'); for (const a of grp) { const best = rows.filter(p => p.chainId === chain && p.baseToken && String(p.baseToken.address).toLowerCase() === a.dex.toLowerCase() && Number(p.priceUsd) > 0).sort((x, y) => ((y.liquidity && y.liquidity.usd) || 0) - ((x.liquidity && x.liquidity.usd) || 0))[0]; if (best && accept(a.id, best.priceUsd, 'DexScreener', best.priceChange && best.priceChange.h24)) { n++; cap(a.id, best.marketCap || best.fdv, 'DexScreener'); } } } return n; })),
@@ -3219,7 +3277,9 @@ function openAdd() {
 }
 function openMore() {
   const act = issuesNow().active.length;
+  const sw = walletsStore(), sn = Number(sw.count) || 0;
   openMenu('Plus', [
+    ['wallets', sn ? 'Synchroniser · ' + sn + ' nouveauté' + (sn > 1 ? 's' : '') : 'Synchroniser les wallets', sw.wallets.some(walletReady) ? (sw.lastRun ? 'Lecture seule · dernière ' + ago(sw.lastRun) : 'Lecture seule · Robinhood Chain, Base, Solana') : 'Ajoute d’abord tes adresses publiques', ICON.refresh, MC.hi, () => openSync(false)],
     ['refresh', 'Actualiser les cours', lastRefresh ? 'Dernière mise à jour ' + ago(lastRefresh) : 'Cours en cache', ICON.refresh, MC.teal, () => refreshPrices(true), false],
     ['issues', 'Contrôle de l’historique', act ? act + ' opération' + (act > 1 ? 's' : '') + ' à vérifier' : 'Aucune incohérence', ICONX.shield, act ? MC.orange : MC.green, openIssues],
     ['export', 'Exporter une sauvegarde', state.lastExportAt ? 'Dernier export ' + ago(Date.parse(state.lastExportAt)) : 'Aucun export pour l’instant', ICONX.down, MC.hi, exportBackup, false],
@@ -3281,6 +3341,12 @@ function openAssetPicker(cur, onPick) {
   });
   if (matchMediaSafe('(hover:hover)')) setTimeout(() => { try { input.focus({ preventScroll: true }); } catch { } }, 60);
   const sel = pk.querySelector('.prow .ick'); if (sel) { const r = sel.closest('.prow'); setTimeout(() => { try { r.scrollIntoView({ block: 'center' }); } catch { } }, 30); }
+}
+function makeTxRow(next, f, edit = null) {
+  const seq = Math.max(0, ...next.txs.map(t => t.sequence || 0), ...next.cashEvents.map(t => t.sequence || 0)) + 1;
+  const row = { ...(edit || {}), id: edit ? edit.id : C.uid(), sequence: edit ? (edit.sequence ?? 0) : seq, assetId: f.assetId, side: f.side, quantity: f.quantity, priceUsd: f.priceUsd, feeUsd: f.feeUsd || 0, venue: f.venue, toVenue: f.side === 'transfer' ? f.toVenue : null, note: f.note || '', executedAt: f.executedAt, cashAccountId: f.cashAccountId || null, legacy: edit ? edit.legacy || false : false };
+  if (!edit && Math.abs(Date.now() - Date.parse(f.executedAt)) < 300000) { const b = Q('bitcoin'); if (b.usd && !b.stale && !b.estimated) row.btcRate = b.usd; }
+  return row;
 }
 function themeNow() { const t = prefs.theme; return t === 'light' ? 'light' : t === 'auto' ? (matchMediaSafe('(prefers-color-scheme: light)') ? 'light' : 'dark') : 'dark'; }
 function applyTheme() {
@@ -3947,11 +4013,763 @@ function sortByMcap(list, valueOf) {
     return ((valueOf && valueOf(y.r)) || 0) - ((valueOf && valueOf(x.r)) || 0) || String(x.r.a ? x.r.a.name : x.r.id).localeCompare(String(y.r.a ? y.r.a.name : y.r.id), 'fr');
   }).map(x => x.r);
 }
+const ARKSync = (() => {
+  'use strict';
+  const MIN_USD = 100;
+  const NETS = {
+    robinhood: { label: 'Robinhood Chain', kind: 'evm', bs: 'https://robinhoodchain.blockscout.com', rpc: 'https://rpc.mainnet.chain.robinhood.com', ds: 'robinhood', gt: 'robinhood', native: 'ETH' },
+    base: { label: 'Base', kind: 'evm', bs: 'https://base.blockscout.com', rpc: 'https://mainnet.base.org', ds: 'base', gt: 'base', native: 'ETH' },
+    solana: { label: 'Solana', kind: 'sol', rpc: ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'], jup: 'https://lite-api.jup.ag/ultra/v1/holdings/', ds: 'solana', gt: 'solana', native: 'SOL' }
+  };
+  /* Contreparties de confiance, par adresse (jamais par symbole : les faux USDG/USDC pullulent). */
+  const STABLE = {
+    robinhood: { '0x5fc5360d0400a0fd4f2af552add042d716f1d168': 'USDG' },
+    base: { '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913': 'USDC', '0xfde4c96c8593536e31f229ea8f37b2ada2699bb2': 'USDT', '0x50c5725949a6f0c72e6c4a641f24049a917db0cb': 'DAI' },
+    solana: { EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'USDC', Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'USDT', '2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH': 'USDG' }
+  };
+  const WRAPPED = { robinhood: {}, base: { '0x4200000000000000000000000000000000000006': 'ETH' }, solana: { So11111111111111111111111111111111111111112: 'SOL' } };
+  const SOL_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
+  const isEvm = a => /^0x[a-fA-F0-9]{40}$/.test(String(a || ''));
+  const isSol = a => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(a || ''));
+  const mask = a => { a = String(a || ''); return a.length > 12 ? a.slice(0, a.startsWith('0x') ? 6 : 4) + '…' + a.slice(-4) : a; };
+  const lc = (net, a) => net === 'solana' ? String(a || '') : String(a || '').toLowerCase();
+  const num = v => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
+  const units = (raw, dec) => { const s = String(raw || '0'); const d = Number(dec) || 0; if (!/^\d+$/.test(s)) return num(s); if (!d) return Number(s); const p = s.padStart(d + 1, '0'); return Number(p.slice(0, -d) + '.' + p.slice(-d)); };
+  const SPAMRX = /(https?:|www\.|\.com|\.io|\.me|\.xyz|\.org|\.net|t\.me|claim|visit|reward|airdrop|voucher|migration:|[\u200b-\u200f\u2060\u17b4\u17b5])/i;
+  const looksSpam = t => SPAMRX.test(String(t.symbol || '') + ' ' + String(t.name || '')) || /[^\x20-\x7e]/.test(String(t.symbol || ''));
+  const normTick = x => String(x || '').replace(/^(custom-|eq-)/i, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  /* ---------- réseau : délai max par appel, erreurs propres ---------- */
+  async function fetchT(ctx, url, opts = {}, ms = 12000) {
+    const f = ctx.fetch; if (typeof f !== 'function') throw new Error('réseau indisponible');
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer = null;
+    const lim = new Promise((_, rej) => { timer = setTimeout(() => { try { ctl && ctl.abort(); } catch { } rej(new Error('délai dépassé')); }, ms); });
+    try {
+      const r = await Promise.race([f(url, { ...opts, ...(ctl ? { signal: ctl.signal } : {}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }), lim]);
+      if (!r || !r.ok) { const e = new Error(r && r.status === 429 ? 'limite de requêtes' : 'HTTP ' + (r ? r.status : '?')); e.status = r && r.status; throw e; }
+      return await r.json();
+    } catch (e) { if (e && e.name === 'AbortError') throw new Error('délai dépassé'); if (e && !e.status && e.message !== 'délai dépassé' && !/^HTTP|limite/.test(e.message || '')) throw new Error('injoignable (réseau ou CORS)'); throw e; }
+    finally { clearTimeout(timer); }
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function rpc(ctx, url, method, params, ms) { const j = await fetchT(ctx, url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, ms); if (j.error) throw new Error((j.error.message || 'erreur RPC').slice(0, 80)); return j.result; }
+  async function solRpc(ctx, method, params) { let last = null; for (const u of NETS.solana.rpc) { try { const r = await rpc(ctx, u, method, params, 12000); ctx.solUsed = u; return r; } catch (e) { last = e; } } throw last || new Error('RPC Solana injoignable'); }
+  /* Pages Blockscout : du plus récent au plus ancien ; s’arrête au curseur (bloc déjà lu) ou au plafond de pages. */
+  async function bsPages(ctx, url, { stopBlock = 0, maxPages = 30 } = {}) {
+    const out = []; let q = '', done = false, pages = 0;
+    while (!done && pages < maxPages) {
+      const j = await fetchT(ctx, url + (url.includes('?') ? '&' : '?') + q); pages++;
+      const items = Array.isArray(j.items) ? j.items : [];
+      for (const it of items) { const b = num(it.block_number ?? it.block); if (stopBlock && b && b <= stopBlock) { done = true; break; } out.push(it); }
+      const n = j.next_page_params; if (!n || !items.length) break;
+      q = Object.entries(n).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v == null ? '' : v)).join('&');
+    }
+    return { items: out, complete: done || pages < maxPages };
+  }
+
+  /* ---------- soldes ---------- */
+  async function evmBalances(ctx, net, addr, watch) {
+    const N = NETS[net], tokens = [], A = addr.toLowerCase(); let src = 'Blockscout', native = null;
+    try {
+      const info = await fetchT(ctx, N.bs + '/api/v2/addresses/' + addr);
+      native = units(info.coin_balance, 18);
+      const list = await bsPages(ctx, N.bs + '/api/v2/addresses/' + addr + '/tokens?type=ERC-20', { maxPages: 4 });
+      for (const it of list.items) {
+        const t = it.token || {}; const bal = units(it.value, t.decimals);
+        if (!(bal > 0)) continue;
+        tokens.push({ net, address: lc(net, t.address_hash), symbol: String(t.symbol || '?').slice(0, 40), name: String(t.name || t.symbol || '?').slice(0, 120), decimals: num(t.decimals), balance: bal, logo: /^https:\/\//.test(t.icon_url || '') ? t.icon_url : null, rate: t.exchange_rate != null ? num(t.exchange_rate) : null, mcap: num(t.circulating_market_cap) || null, holders: num(t.holders_count), scam: t.reputation === 'scam' });
+      }
+    } catch (e) {
+      /* Repli RPC : solde natif + actifs déjà suivis (pas de découverte de nouveaux tokens). */
+      src = 'RPC (repli : ' + e.message + ')';
+      native = units(BigInt(await rpc(ctx, N.rpc, 'eth_getBalance', [addr, 'latest'])).toString(), 18);
+      for (const w of watch.filter(x => x.net === net)) {
+        try { const r = await rpc(ctx, N.rpc, 'eth_call', [{ to: w.address, data: '0x70a08231' + A.slice(2).padStart(64, '0') }, 'latest']); const dec = num(w.decimals || 18); tokens.push({ net, address: lc(net, w.address), symbol: w.symbol, name: w.name, decimals: dec, balance: units(BigInt(r || '0x0').toString(), dec), logo: null, rate: null, known: true }); } catch { }
+      }
+    }
+    /* Actifs suivis absents de la liste (pagination) : lecture directe balanceOf. */
+    const have = new Set(tokens.map(t => t.address));
+    for (const w of watch.filter(x => x.net === net && !have.has(lc(net, x.address)))) {
+      try { const r = await rpc(ctx, N.rpc, 'eth_call', [{ to: w.address, data: '0x70a08231' + A.slice(2).padStart(64, '0') }, 'latest']); const v = BigInt(r || '0x0'); if (v > 0n) { const dec = num(w.decimals || 18); tokens.push({ net, address: lc(net, w.address), symbol: w.symbol, name: w.name, decimals: dec, balance: units(v.toString(), dec), logo: null, rate: null, known: true }); } } catch { }
+    }
+    return { native, tokens, src };
+  }
+  async function solBalances(ctx, owner) {
+    const tokens = []; let native = null, src = 'Jupiter';
+    try {
+      const j = await fetchT(ctx, NETS.solana.jup + owner);
+      native = num(j.uiAmount);
+      for (const [mint, accs] of Object.entries(j.tokens || {})) {
+        let bal = 0, dec = 0, acct = null; for (const a of accs || []) { bal += num(a.uiAmount); dec = num(a.decimals); if (!acct || num(a.uiAmount) > 0) acct = a.account; }
+        if (bal > 0) tokens.push({ net: 'solana', address: mint, symbol: '?', name: '?', decimals: dec, balance: bal, account: acct, logo: null, rate: null });
+      }
+    } catch (e) {
+      src = 'RPC Solana (repli : ' + e.message + ')';
+      native = num(await solRpc(ctx, 'getBalance', [owner]).then(r => r.value)) / 1e9;
+      for (const programId of SOL_PROGRAMS) {
+        const r = await solRpc(ctx, 'getTokenAccountsByOwner', [owner, { programId }, { encoding: 'jsonParsed' }]);
+        for (const a of (r && r.value) || []) { const i = a.account.data.parsed.info; const ui = num(i.tokenAmount.uiAmountString); if (ui > 0) tokens.push({ net: 'solana', address: i.mint, symbol: '?', name: '?', decimals: num(i.tokenAmount.decimals), balance: ui, account: a.pubkey, logo: null, rate: null }); }
+      }
+    }
+    return { native, tokens, src };
+  }
+
+  /* ---------- identification : DexScreener (nom, symbole, logo, cours, liquidité, capitalisation) ---------- */
+  async function dexInfo(ctx, net, addrs) {
+    const out = {}; const list = [...new Set(addrs)];
+    for (let i = 0; i < list.length; i += 30) {
+      const grp = list.slice(i, i + 30);
+      try {
+        const rows = await fetchT(ctx, 'https://api.dexscreener.com/tokens/v1/' + NETS[net].ds + '/' + grp.join(','));
+        for (const p of Array.isArray(rows) ? rows : []) {
+          if (!p || p.chainId !== NETS[net].ds || !p.baseToken) continue;
+          const k = lc(net, p.baseToken.address), liq = num(p.liquidity && p.liquidity.usd), px = num(p.priceUsd);
+          if (!(px > 0)) continue;
+          if (!out[k] || liq > out[k].liquidity) out[k] = { price: px, liquidity: liq, mcap: num(p.marketCap || p.fdv) || null, symbol: String(p.baseToken.symbol || '').slice(0, 40), name: String(p.baseToken.name || '').slice(0, 120), logo: p.info && /^https:\/\//.test(p.info.imageUrl || '') ? p.info.imageUrl : null, change24: p.priceChange && p.priceChange.h24 != null ? num(p.priceChange.h24) : null, pair: p.pairAddress || null };
+        }
+      } catch (e) { out.__err = e.message; }
+    }
+    return out;
+  }
+  async function cgSimple(ctx, ids) { try { return await fetchT(ctx, 'https://api.coingecko.com/api/v3/simple/price?ids=' + ids.join(',') + '&vs_currencies=usd&include_market_cap=true&include_24hr_change=true'); } catch { return {}; } }
+
+  /* ---------- cours historiques de la contrepartie (ETH, SOL) : bougies horaires Coinbase, repli CoinGecko ---------- */
+  function histPricer(ctx) {
+    const cache = new Map(), W = 300 * 3600;
+    const cgCache = new Map();
+    return async (sym, ts) => {
+      const s = Math.floor(ts / 1000), w = Math.floor(s / W), key = sym + ':' + w;
+      if (!cache.has(key)) cache.set(key, (async () => { const st = new Date(w * W * 1000).toISOString(), en = new Date((w + 1) * W * 1000).toISOString(); try { const j = await fetchT(ctx, 'https://api.exchange.coinbase.com/products/' + sym + '-USD/candles?granularity=3600&start=' + st + '&end=' + en, {}, 10000); return Array.isArray(j) ? j.map(c => [c[0], num(c[4])]).filter(c => c[1] > 0).sort((a, b) => a[0] - b[0]) : []; } catch { return []; } })());
+      let rows = await cache.get(key);
+      if (!rows.length) {
+        const id = sym === 'ETH' ? 'ethereum' : 'solana';
+        if (!cgCache.has(id)) cgCache.set(id, fetchT(ctx, 'https://api.coingecko.com/api/v3/coins/' + id + '/market_chart?vs_currency=usd&days=365', {}, 12000).then(j => (j.prices || []).map(p => [Math.floor(p[0] / 1000), num(p[1])])).catch(() => []));
+        rows = await cgCache.get(id);
+      }
+      if (!rows.length) return null;
+      let best = rows[0]; for (const r of rows) if (Math.abs(r[0] - s) < Math.abs(best[0] - s)) best = r;
+      return Math.abs(best[0] - s) <= 2 * 86400 ? best[1] : null;
+    };
+  }
+  /* Cours d’un token à une date via l’OHLCV GeckoTerminal de son pool principal (repli, limité : 30 requêtes/min). */
+  function gtPricer(ctx, budget = 8) {
+    const pools = new Map(); let used = 0;
+    return async (net, addr, ts) => {
+      if (used >= budget || !NETS[net].gt) return null;
+      try {
+        if (!pools.has(addr)) { used++; const j = await fetchT(ctx, 'https://api.geckoterminal.com/api/v2/networks/' + NETS[net].gt + '/tokens/' + addr + '/pools?page=1', {}, 10000); const p = j.data && j.data[0]; pools.set(addr, p ? String(p.attributes.address) : null); await sleep(ctx.gtDelay ?? 2100); }
+        const pool = pools.get(addr); if (!pool) return null;
+        used++;
+        const s = Math.floor(ts / 1000), j = await fetchT(ctx, 'https://api.geckoterminal.com/api/v2/networks/' + NETS[net].gt + '/pools/' + pool + '/ohlcv/hour?before_timestamp=' + (s + 3600) + '&limit=3&currency=usd&token=' + addr, {}, 10000);
+        await sleep(ctx.gtDelay ?? 2100);
+        const list = (j.data && j.data.attributes && j.data.attributes.ohlcv_list) || [];
+        let best = null; for (const c of list) if (!best || Math.abs(c[0] - s) < Math.abs(best[0] - s)) best = c;
+        return best && Math.abs(best[0] - s) <= 6 * 3600 && num(best[4]) > 0 ? num(best[4]) : null;
+      } catch { return null; }
+    };
+  }
+
+  /* ---------- historique EVM : une ligne par transaction, deltas du wallet ---------- */
+  async function evmHistory(ctx, net, addr, cursor) {
+    const N = NETS[net], A = addr.toLowerCase(), stopBlock = cursor && cursor.block || 0;
+    const base = N.bs + '/api/v2/addresses/' + addr;
+    const [txs, tts, itx] = await Promise.all([bsPages(ctx, base + '/transactions', { stopBlock }), bsPages(ctx, base + '/token-transfers?type=ERC-20', { stopBlock, maxPages: 40 }), bsPages(ctx, base + '/internal-transactions', { stopBlock }).catch(() => ({ items: [], complete: false }))]);
+    const g = new Map(), get = h => { if (!g.has(h)) g.set(h, { hash: h, at: 0, block: 0, own: false, ok: true, method: null, native: 0, toks: new Map(), meta: {} }); return g.get(h); };
+    const who = x => String((x && x.hash) || x || '').toLowerCase();
+    let maxBlock = stopBlock;
+    for (const t of txs.items) { const e = get(t.hash); e.at = Date.parse(t.timestamp) || e.at; e.block = num(t.block_number); e.own = who(t.from) === A; e.ok = t.status ? t.status === 'ok' : true; e.method = t.method || null; const v = units(t.value, 18); if (who(t.from) === A) e.native -= v; if (who(t.to) === A) e.native += v; maxBlock = Math.max(maxBlock, e.block); }
+    for (const t of tts.items) {
+      const h = t.transaction_hash || t.tx_hash; if (!h) continue; const e = get(h), tok = t.token || {}; const k = lc(net, tok.address_hash);
+      const v = units(t.total && t.total.value, (t.total && t.total.decimals) ?? tok.decimals); const sg = (who(t.to) === A ? 1 : 0) - (who(t.from) === A ? 1 : 0);
+      if (!sg) continue; e.toks.set(k, (e.toks.get(k) || 0) + sg * v); e.meta[k] = { symbol: String(tok.symbol || '?').slice(0, 40), name: String(tok.name || '').slice(0, 120), logo: /^https:\/\//.test(tok.icon_url || '') ? tok.icon_url : null, decimals: num(tok.decimals), scam: tok.reputation === 'scam' };
+      e.at = e.at || Date.parse(t.timestamp) || 0; e.block = e.block || num(t.block_number); maxBlock = Math.max(maxBlock, num(t.block_number));
+      if (sg < 0) e.sentToken = true;
+    }
+    for (const t of itx.items) { const h = t.transaction_hash; if (!h || t.success === false) continue; const e = get(h); const v = units(t.value, 18); if (!v) continue; if (who(t.to) === A) e.native += v; if (who(t.from) === A) e.native -= v; e.at = e.at || Date.parse(t.timestamp) || 0; }
+    const rows = [...g.values()].filter(e => e.ok && (e.own || e.sentToken));
+    return { rows, cursor: { block: maxBlock, at: Date.now() }, complete: txs.complete && tts.complete };
+  }
+  /* ---------- historique Solana : signatures du wallet, puis deltas par transaction (jsonParsed) ---------- */
+  async function solHistory(ctx, owner, cursor, maxTx = 250) {
+    const sigs = []; let before = null;
+    for (let p = 0; p < 6; p++) {
+      const opt = { limit: 1000 }; if (before) opt.before = before; if (cursor && cursor.sig) opt.until = cursor.sig;
+      const r = await solRpc(ctx, 'getSignaturesForAddress', [owner, opt]); if (!Array.isArray(r) || !r.length) break;
+      sigs.push(...r); if (r.length < 1000) break; before = r[r.length - 1].signature;
+    }
+    /* le RPC de repli (publicnode) ne garde qu’un historique récent : on le signale comme partiel */
+    const archive = ctx.solUsed === NETS.solana.rpc[0];
+    const ok = sigs.filter(s => !s.err).slice(0, maxTx), rows = [];
+    for (const s of ok) {
+      let tx = null; try { tx = await solRpc(ctx, 'getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]); } catch { continue; }
+      if (!tx || !tx.meta || tx.meta.err) continue;
+      const keys = (tx.transaction.message.accountKeys || []).map(k => typeof k === 'string' ? k : k.pubkey), i = keys.indexOf(owner);
+      const e = { hash: s.signature, at: (tx.blockTime || s.blockTime || 0) * 1000, own: i === 0, ok: true, method: null, native: 0, toks: new Map(), meta: {} };
+      if (i >= 0) e.native = (num(tx.meta.postBalances[i]) - num(tx.meta.preBalances[i]) + (i === 0 ? num(tx.meta.fee) : 0)) / 1e9;
+      const bal = new Map();
+      for (const b of tx.meta.preTokenBalances || []) if (b.owner === owner) bal.set(b.mint, (bal.get(b.mint) || 0) - num(b.uiTokenAmount && b.uiTokenAmount.uiAmountString));
+      for (const b of tx.meta.postTokenBalances || []) if (b.owner === owner) bal.set(b.mint, (bal.get(b.mint) || 0) + num(b.uiTokenAmount && b.uiTokenAmount.uiAmountString));
+      for (const [m, d] of bal) if (Math.abs(d) > 0) { e.toks.set(m, d); e.meta[m] = { symbol: '?', name: '', logo: null }; if (d < 0) e.sentToken = true; }
+      if (e.own || e.sentToken) rows.push(e);
+    }
+    return { rows, cursor: { sig: sigs.length ? sigs[0].signature : (cursor && cursor.sig) || null, at: Date.now() }, complete: archive && sigs.filter(s => !s.err).length <= maxTx, partialReason: archive ? (sigs.filter(s => !s.err).length > maxTx ? 'plus de ' + maxTx + ' transactions : les plus récentes seulement' : null) : 'RPC de repli à historique court' };
+  }
+
+  /* ---------- décodage : achat ou vente, prix réel de la contrepartie ---------- */
+  async function decode(ctx, net, rows, histPx, gtPx) {
+    const out = [], skipped = { approvals: 0, transfers: 0, vault: 0, tokenToken: 0, unpriced: 0 };
+    const nat = NETS[net].native;
+    for (const e of rows.sort((a, b) => a.at - b.at)) {
+      const toks = [...e.toks.entries()].filter(([, d]) => Math.abs(d) > 0);
+      let usd = 0, cpt = [], others = [];
+      for (const [k, d] of toks) { if (STABLE[net][k]) { usd += d; cpt.push(STABLE[net][k]); } else if (WRAPPED[net][k]) { e.native += d; } else others.push([k, d]); }
+      const nativeDelta = Math.abs(e.native) > 1e-9 ? e.native : 0;
+      if (!others.length) { if (!toks.length && !nativeDelta) skipped.approvals++; else skipped.transfers++; continue; }
+      /* dépôt dans un coffre / jeton reçu en échange 1:1 (ex. mNASDANQ) : ce n’est ni un achat ni une vente */
+      if (others.length === 2 && others[0][1] * others[1][1] < 0 && Math.abs(Math.abs(others[0][1]) - Math.abs(others[1][1])) <= 1e-3 * Math.abs(others[0][1])) { skipped.vault++; continue; }
+      if (others.length > 2) { skipped.tokenToken++; continue; }
+      if (others.length === 2) {
+        if (others[0][1] * others[1][1] > 0) { skipped.transfers++; continue; }
+        /* échange token↔token : prix GeckoTerminal de l’un des deux, appliqué aux deux jambes */
+        let ref = null; for (const [k, d] of others) { const p = await gtPx(net, k, e.at); if (p) { ref = Math.abs(d) * p; break; } }
+        if (!ref) { skipped.tokenToken++; continue; }
+        for (const [k, d] of others) out.push({ net, hash: e.hash, at: e.at, token: { address: k, ...e.meta[k] }, side: d > 0 ? 'buy' : 'sell', qty: Math.abs(d), usd: ref, price: ref / Math.abs(d), priceSrc: 'gt', cpt: 'échange token↔token' });
+        continue;
+      }
+      const [k, d] = others[0];
+      let value = 0, src = null, label = '';
+      const counter = usd + 0; // dollars stables reçus (+) ou payés (−)
+      if (Math.abs(counter) > 0 && counter * d < 0) { value += Math.abs(counter); src = 'stable'; label = cpt.join('+'); }
+      if (nativeDelta && nativeDelta * d < 0) { const p = await histPx(nat, e.at); if (p) { value += Math.abs(nativeDelta) * p; src = src ? 'mix' : 'native'; label = (label ? label + '+' : '') + nat; } else if (!src) src = null; }
+      if (!src) {
+        /* sortie sans contrepartie visible : envoi vers un autre wallet ou swap inter-chaînes ; seul un swap lancé par le wallet est retenu, au cours GeckoTerminal */
+        if (d < 0 && e.own && e.method && !/^(transfer|transferfrom|approve|deposit|withdraw)$/i.test(e.method)) { const p = await gtPx(net, k, e.at); if (p) { out.push({ net, hash: e.hash, at: e.at, token: { address: k, ...e.meta[k] }, side: 'sell', qty: Math.abs(d), usd: Math.abs(d) * p, price: p, priceSrc: 'gt', cpt: 'contrepartie hors chaîne' }); continue; } skipped.unpriced++; continue; }
+        skipped.transfers++; continue;
+      }
+      out.push({ net, hash: e.hash, at: e.at, token: { address: k, ...e.meta[k] }, side: d > 0 ? 'buy' : 'sell', qty: Math.abs(d), usd: value, price: value / Math.abs(d), priceSrc: src, cpt: label });
+    }
+    return { ops: out, skipped };
+  }
+
+  /* ---------- lecture complète d’un wallet (soldes + historique) ---------- */
+  function watchList(state) {
+    const C = ARKCore, out = [];
+    for (const a of [...C.CORE, ...(state.customAssets || [])]) { if (a.dex && NETS[a.dexChain]) out.push({ net: a.dexChain, address: a.dex, symbol: a.symbol, name: a.name, assetId: C.canon(a.id) }); }
+    return out;
+  }
+  async function readWallet(ctx, wallet, store, state, { history = true } = {}) {
+    const res = { nets: {}, balances: [], ops: [], cursors: {} };
+    const jobs = [];
+    const watch = watchList(state);
+    const histPx = histPricer(ctx), gtPx = gtPricer(ctx, ctx.gtBudget ?? 8);
+    const one = async (net, addr) => {
+      const st = res.nets[net] = { label: NETS[net].label, ok: false, msg: 'lecture…', history: null };
+      try {
+        const b = NETS[net].kind === 'evm' ? await evmBalances(ctx, net, addr, watch) : await solBalances(ctx, addr);
+        res.balances.push({ net, native: b.native, tokens: b.tokens });
+        st.ok = true; st.src = b.src; st.msg = b.tokens.length + ' tokens lus';
+      } catch (e) { st.msg = e.message || 'erreur'; return; }
+      if (!history) return;
+      try {
+        const ck = wallet.id + ':' + net, cur = store.cursor && store.cursor[ck];
+        const h = NETS[net].kind === 'evm' ? await evmHistory(ctx, net, addr, cur) : await solHistory(ctx, addr, cur);
+        const d = await decode(ctx, net, h.rows, histPx, gtPx);
+        res.ops.push(...d.ops); res.cursors[ck] = h.cursor;
+        st.history = { ok: true, ops: d.ops.length, skipped: d.skipped, complete: h.complete, partial: h.complete ? null : (h.partialReason || 'pages limitées'), rows: h.rows.length };
+      } catch (e) { st.history = { ok: false, msg: e.message || 'erreur' }; }
+    };
+    if (isEvm(wallet.evm)) for (const net of (wallet.evmChains || []).filter(n => NETS[n] && NETS[n].kind === 'evm')) jobs.push(one(net, wallet.evm));
+    if (isSol(wallet.sol)) jobs.push(one('solana', wallet.sol));
+    await Promise.all(jobs);
+    /* identification des tokens (noms Solana, cours, logos, liquidité) */
+    const byNet = {};
+    for (const b of res.balances) for (const t of b.tokens) (byNet[t.net] = byNet[t.net] || new Set()).add(t.address);
+    for (const o of res.ops) (byNet[o.net] = byNet[o.net] || new Set()).add(o.token.address);
+    const info = {};
+    for (const [net, set] of Object.entries(byNet)) info[net] = await dexInfo(ctx, net, [...set].filter(a => !STABLE[net][a] && !WRAPPED[net][a]));
+    const cg = await cgSimple(ctx, ['ethereum', 'solana']);
+    res.native = { ETH: cg.ethereum ? num(cg.ethereum.usd) : null, SOL: cg.solana ? num(cg.solana.usd) : null, mcap: { ETH: cg.ethereum ? num(cg.ethereum.usd_market_cap) : null, SOL: cg.solana ? num(cg.solana.usd_market_cap) : null } };
+    const fill = (t, net = t.net) => { const i = info[net] && info[net][t.address]; if (i) { t.price = i.price; t.liquidity = i.liquidity; t.mcap = i.mcap || t.mcap || null; t.change24 = i.change24; if (!t.symbol || t.symbol === '?') t.symbol = i.symbol || t.symbol; if (!t.name || t.name === '?') t.name = i.name || t.name; t.logo = t.logo || i.logo; } };
+    for (const b of res.balances) for (const t of b.tokens) fill(t);
+    for (const o of res.ops) fill(o.token, o.net);
+    return res;
+  }
+
+  /* ---------- rapprochement avec l’app ---------- */
+  function venueQty(state, venue, now = Date.now()) {
+    const C = ARKCore, out = new Map(), key = String(venue || '').trim().toLowerCase();
+    for (const h of C.calculate(state, now).holdings.values()) { const v = h.venues.get(key); if (v && Math.abs(v.qty) > 1e-12) out.set(h.id, Math.max(0, v.qty)); }
+    return out;
+  }
+  /* Actif de l’app correspondant à un token : par contrat (catalogue, actifs perso, mint Solana), sinon par symbole
+     parmi les actifs déjà échangés sur ce wallet et sans contrat (saisies manuelles). */
+  function matchAsset(state, net, tok, venue, { history = false } = {}) {
+    const C = ARKCore, all = [...C.CORE, ...(state.customAssets || [])], a = lc(net, tok.address);
+    if (WRAPPED[net][a] === 'ETH' || tok.native === 'ETH') return 'ethereum';
+    const byAddr = all.find(x => (x.dex && NETS[x.dexChain] && x.dexChain === net && lc(net, x.dex) === a) || (net === 'solana' && x.solMint === tok.address) || (tok.native === 'SOL' && x.cg === 'solana'));
+    if (byAddr) return C.canon(byAddr.id);
+    if (tok.native) return null;
+    const sym = normTick(tok.symbol); if (!sym || sym.length < 2) return null;
+    const traded = new Set(state.txs.filter(t => [t.venue, t.toVenue].some(v => String(v || '').toLowerCase() === String(venue).toLowerCase())).map(t => C.canon(t.assetId)));
+    for (const id of traded) {
+      const as = C.assetOf(id, state); if ((as.dex || as.solMint) && !history) continue;
+      const nid = normTick(id), ns = normTick(as.symbol);
+      if (ns === sym || nid === sym || (nid.startsWith(sym) && /^(HOOD|INU|TOKEN|COIN)$/.test(nid.slice(sym.length)))) return id;
+    }
+    const core = all.find(x => !x.dex && !x.solMint && normTick(x.symbol) === sym && x.kind !== 'equity' && !x.cg);
+    return core ? C.canon(core.id) : null;
+  }
+  /* Doublons : même actif et sens, dates proches (±4 j), quantité à 3 % près ; une saisie de l’app peut regrouper
+     plusieurs swaps consécutifs (somme à 2 % près). Le hash dans la note d’une transaction compte aussi. */
+  function dedupe(ops, state, venue) {
+    const C = ARKCore, notes = state.txs.map(t => String(t.note || '')).join(' ');
+    const dup = new Set(), byHash = new Set(), covered = new Map();
+    for (const o of ops) if (notes.includes(o.hash)) { dup.add(o.key); byHash.add(o.key); }
+    const appTx = state.txs.filter(t => t.side !== 'transfer' && String(t.venue).toLowerCase() === String(venue).toLowerCase() && !/^synchro/.test(String(t.note || ''))).sort((a, b) => Date.parse(a.executedAt) - Date.parse(b.executedAt));
+    const DAY = 86400000, done = new Set();
+    const free = (id, side) => ops.filter(o => !dup.has(o.key) && !covered.has(o.key) && o.assetId === id && o.side === side);
+    for (const t of appTx) {
+      const id = C.canon(t.assetId), at = Date.parse(t.executedAt), Q = t.quantity;
+      const cand = free(id, t.side).filter(o => Math.abs(o.at - at) <= 4 * DAY).sort((a, b) => a.at - b.at);
+      if (!cand.length) continue;
+      const single = cand.filter(o => Math.abs(o.qty - Q) <= 0.03 * Q).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
+      if (single) { dup.add(single.key); done.add(t.id); continue; }
+      let hit = null;
+      for (let i = 0; i < cand.length && !hit; i++) { let s = 0; for (let j = i; j < cand.length && j < i + 12; j++) { s += cand[j].qty; if (Math.abs(s - Q) <= 0.02 * Q) { hit = cand.slice(i, j + 1); break; } if (s > Q * 1.02) break; } }
+      if (hit) { hit.forEach(o => dup.add(o.key)); done.add(t.id); continue; }
+      /* saisie qui regroupe plusieurs swaps (dont certains ailleurs) : remplie par proximité de date sans dépasser sa quantité */
+      let cum = 0; const near = cand.slice().sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at));
+      for (const o of near) if (cum + o.qty <= Q * 1.03) { cum += o.qty; dup.add(o.key); }
+      if (cum > 0) done.add(t.id);
+    }
+    /* même quantité (à 0,5 %) mais date saisie approximative (jusqu’à 21 j) */
+    for (const t of appTx) {
+      if (done.has(t.id)) continue;
+      const id = C.canon(t.assetId), at = Date.parse(t.executedAt), Q = t.quantity;
+      const o = free(id, t.side).filter(o => Math.abs(o.at - at) <= 21 * DAY && Math.abs(o.qty - Q) <= 0.005 * Q).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
+      if (o) { dup.add(o.key); done.add(t.id); }
+    }
+    /* saisie plus petite que le swap réel (±2 j) : seul le complément est proposé */
+    for (const t of appTx) {
+      if (done.has(t.id)) continue;
+      const id = C.canon(t.assetId), at = Date.parse(t.executedAt), Q = t.quantity;
+      const big = free(id, t.side).filter(o => Math.abs(o.at - at) <= 2 * DAY && o.qty > Q * 1.03).sort((a, b) => Math.abs(a.at - at) - Math.abs(b.at - at))[0];
+      if (big) { covered.set(big.key, Q); done.add(t.id); }
+    }
+    return { dup, byHash, covered };
+  }
+  /* Date de départ par défaut : la plus ancienne opération absente de l’app, mais pas avant la première saisie
+     faite sur ce wallet dans l’app (−3 j) ; sans opération absente, la dernière saisie de ce wallet. */
+  function defaultSince(state, venue, missing) {
+    const mm = state.txs.filter(t => [t.venue, t.toVenue].some(v => String(v || '').toLowerCase() === String(venue).toLowerCase())).map(t => Date.parse(t.executedAt)).filter(Number.isFinite);
+    const first = mm.length ? Math.min(...mm) : null, last = mm.length ? Math.max(...mm) : null;
+    const ms = missing.map(o => o.at).filter(x => x > 0 && (first == null || x >= first - 3 * 86400000));
+    if (ms.length) return Math.min(...ms);
+    return last != null ? last : 0;
+  }
+  /* Lignes à proposer : opérations historiques > 100 $ non doublonnées, puis contrôle final du solde net. */
+  function proposals(store, state, prices, { venue = 'MetaMask', now = Date.now(), since = null } = {}) {
+    const C = ARKCore, snap = store.snap || { ops: [], balances: [], nets: {} };
+    const ops = (snap.ops || []).map(o => { const assetId = matchAsset(state, o.net, o.token, venue, { history: true }), as = assetId ? C.assetOf(assetId, state) : null; return { ...o, key: o.key || ('h:' + o.net + ':' + o.hash + ':' + o.token.address), assetId, otherContract: !!(as && as.dex && lc(o.net, as.dex) !== lc(o.net, o.token.address)) }; });
+    const { dup, covered } = dedupe(ops, state, venue);
+    for (const o of ops) if (covered.has(o.key)) { const c = covered.get(o.key), f = (o.qty - c) / o.qty; o.part = { of: o.qty, covered: c }; o.qty -= c; o.usd *= f; }
+    const ign = store.ignored || {};
+    const fresh = ops.filter(o => !dup.has(o.key) && o.usd > MIN_USD && !(o.token && o.token.scam));
+    const start = since != null ? since : (store.since != null ? store.since : defaultSince(state, venue, fresh));
+    const inRange = fresh.filter(o => o.at >= start);
+    const gk = o => o.assetId || ('tok:' + o.net + ':' + o.token.address);
+    const app = venueQty(state, venue, now), pend = new Map();
+    const groups = new Map();
+    const addG = (k, t, bal) => { const g = groups.get(k) || { key: k, assetId: k.startsWith('tok:') ? null : k, tokens: [], bal: 0, price: 0, nets: new Set() }; g.tokens.push(t); g.bal += bal; g.nets.add(t.net); if (t.price > 0) g.price = t.price; groups.set(k, g); };
+    const okNets = new Set(Object.entries(snap.nets || {}).filter(([, s]) => s.ok).map(([n]) => n));
+    for (const b of snap.balances || []) {
+      if (b.native > 0) { const sym = NETS[b.net].native, t = { net: b.net, native: sym, address: sym, symbol: sym, name: sym === 'ETH' ? 'Ethereum' : 'Solana', balance: b.native, price: sym === 'ETH' ? snap.native && snap.native.ETH : snap.native && snap.native.SOL, mcap: snap.native && snap.native.mcap ? snap.native.mcap[sym] : null, trusted: true }; const id = matchAsset(state, b.net, t, venue) || 'tok:native:' + sym; addG(id, t, b.native); }
+      for (const t of b.tokens) {
+        if (STABLE[t.net][t.address]) continue;
+        const id = matchAsset(state, t.net, t, venue);
+        if (!id) { const trusted = !t.scam && !looksSpam(t) && t.price > 0 && t.liquidity >= 1000 && t.balance * t.price <= t.liquidity; if (!trusted) continue; }
+        addG(id || 'tok:' + t.net + ':' + t.address, { ...t, trusted: true }, t.balance);
+      }
+    }
+    for (const [id, q] of app) if (!groups.has(id)) { const as = C.assetOf(id, state); const net = as.dexChain && NETS[as.dexChain] ? as.dexChain : as.solMint ? 'solana' : id === 'ethereum' ? null : null; if (net && okNets.has(net)) groups.set(id, { key: id, assetId: id, tokens: [{ net, address: as.dex || as.solMint, symbol: as.symbol, name: as.name, balance: 0 }], bal: 0, price: 0, nets: new Set([net]) }); }
+    const refs = store.refs || {};
+    /* cohérence : les opérations proposées pour un actif doivent expliquer l’écart de solde actuel ; sinon elles sont
+       « à vérifier » (souvent déjà saisies à une autre date) et ne sont ni pré-cochées ni comptées dans l’écart. */
+    const net = new Map(); for (const o of inRange) net.set(gk(o), (net.get(gk(o)) || 0) + (o.side === 'buy' ? o.qty : -o.qty));
+    const pxOf = (k, o) => { const g = groups.get(k); const p = k && prices[k] && prices[k].usd > 0 ? prices[k].usd : g && g.price ? g.price : o ? o.price : 0; return p; };
+    const suspect = new Set();
+    for (const [k, q] of net) {
+      const g = groups.get(k), sample = inRange.find(o => gk(o) === k);
+      if (!okNets.has(sample.net)) continue;
+      const resid = (g ? g.bal : 0) - (k.startsWith('tok:') ? 0 : app.get(k) || 0) - (refs[k] ? num(refs[k].off) : 0), px = pxOf(k, sample);
+      if (px > 0 && Math.abs(resid - q) * px > MIN_USD && Math.abs(resid - q) > Math.abs(resid) + 0.02 * Math.abs(q)) suspect.add(k); // les opérations éloignent l’app de la chaîne
+    }
+    for (const o of inRange) if (!suspect.has(gk(o))) pend.set(gk(o), (pend.get(gk(o)) || 0) + (o.side === 'buy' ? o.qty : -o.qty));
+    const lines = inRange.filter(o => !ign[o.key]).map(o => ({ ...o, kind: 'op', label: o.token.symbol, check: suspect.has(gk(o)) }));
+    for (const g of groups.values()) {
+      if (![...g.nets].every(n => okNets.has(n))) continue;
+      const px = g.assetId && prices[g.assetId] && prices[g.assetId].usd > 0 ? prices[g.assetId].usd : g.price;
+      if (!(px > 0)) continue;
+      const expected = (g.assetId ? app.get(g.assetId) || 0 : 0) + (pend.get(g.key) || 0) + (refs[g.key] ? num(refs[g.key].off) : 0);
+      const diff = g.bal - expected;
+      if (Math.abs(diff) * px <= MIN_USD) continue;
+      const t = g.tokens[0];
+      lines.push({ kind: 'adjust', key: 'b:' + g.key, gkey: g.key, assetId: g.assetId, net: [...g.nets].join('+'), token: { ...t, address: t.address, symbol: t.symbol, name: t.name, logo: g.tokens.find(x => x.logo) ? g.tokens.find(x => x.logo).logo : null }, onchain: g.bal, app: g.assetId ? app.get(g.assetId) || 0 : 0, pending: pend.get(g.key) || 0, diff, qty: Math.abs(diff), side: diff > 0 ? 'buy' : 'sell', price: px, usd: Math.abs(diff) * px, at: now, priceSrc: 'now', label: t.symbol });
+    }
+    return { lines, since: start, missingTotal: fresh.length, dupCount: ops.filter(o => dup.has(o.key)).length };
+  }
+  /* Ligne → champs d’une transaction normale (schéma 2). La note porte la marque « synchro » et le hash. */
+  function txFields(line, { side, qty, price, at, venue, other }) {
+    const net = String(line.net).split('+').map(n => NETS[n] ? NETS[n].label : n).join(' + ');
+    const tag = 'synchro · ' + net + (line.hash ? ' · ' + line.hash : ' · ajustement de solde');
+    if (side === 'transfer-in') return { side: 'transfer', quantity: qty, priceUsd: 0, feeUsd: 0, venue: other, toVenue: venue, executedAt: new Date(at).toISOString(), note: tag };
+    if (side === 'transfer-out') return { side: 'transfer', quantity: qty, priceUsd: 0, feeUsd: 0, venue, toVenue: other, executedAt: new Date(at).toISOString(), note: tag };
+    return { side, quantity: qty, priceUsd: price, feeUsd: 0, venue, toVenue: null, executedAt: new Date(at).toISOString(), note: tag };
+  }
+  /* Nouvel actif perso pour un token inconnu de l’app : cours relié à DexScreener (contrat EVM ou mint Solana). */
+  function newAsset(line, uid) {
+    const t = line.token, sym = String(t.symbol || '?').toUpperCase().replace(/[^A-Z0-9$._-]/g, '').slice(0, 60) || 'TOKEN';
+    const a = { id: 'custom-' + uid, symbol: sym.replace(/^\$/, ''), name: String(t.name || sym).slice(0, 160) || sym, kind: 'crypto', custom: true };
+    if (t.native === 'SOL') Object.assign(a, { symbol: 'SOL', name: 'Solana', cg: 'solana', cb: 'SOL', pp: 'sol-solana' });
+    else if (line.net === 'solana' || t.net === 'solana') a.solMint = t.address;
+    else if (isEvm(t.address)) { a.dex = t.address; a.dexChain = String(line.net).split('+')[0]; }
+    if (t.logo && /^https:\/\//.test(t.logo)) a.logo = t.logo;
+    return a;
+  }
+  /* Point de référence après un ajustement ignoré ou réglé autrement (coffre, ordre) : l’écart est absorbé. */
+  function absorb(store, line) { store.refs = store.refs || {}; const k = line.gkey; const prev = store.refs[k] ? num(store.refs[k].off) : 0; store.refs[k] = { off: prev + line.diff, bal: line.onchain, at: Date.now() }; }
+  return { MIN_USD, NETS, STABLE, WRAPPED, isEvm, isSol, mask, units, looksSpam, fetchT, readWallet, decode, evmHistory, solHistory, evmBalances, solBalances, dexInfo, matchAsset, dedupe, defaultSince, proposals, txFields, newAsset, absorb, venueQty };
+})();
+const WALLETS_KEY = 'ark.nuit.wallets', PRESYNC_KEY = 'ark.local.v2.pre-sync', LOGOS_KEY = 'ark.nuit.logos';
+let lastRefused = [], walletMem = null, syncBusy = null, syncEdits = new Map(), syncView = null, syncSheetOpen = false;
+function walletsStore() {
+  if (walletMem) return walletMem;
+  const j = ls.json(WALLETS_KEY); const s = j && typeof j === 'object' && !Array.isArray(j) ? j : {};
+  s.v = 1; s.wallets = Array.isArray(s.wallets) ? s.wallets.filter(w => w && typeof w.id === 'string') : [];
+  if (!s.wallets.length) s.wallets = [{ id: 'w1', name: 'MetaMask', venue: 'MetaMask', evm: '', evmChains: ['robinhood', 'base'], sol: '' }];
+  s.auto = s.auto && typeof s.auto === 'object' ? s.auto : { every: 30 }; if (![0, 15, 30, 60].includes(s.auto.every)) s.auto.every = 30;
+  s.w = s.w && typeof s.w === 'object' ? s.w : {};
+  walletMem = s; return s;
+}
+function saveWallets() { const s = walletsStore(); try { ls.set(WALLETS_KEY, JSON.stringify(s)); } catch (e) { toast('Stockage local plein : synchro non mémorisée.', 6000); } }
+function walletSub(id) { const s = walletsStore(); s.w[id] = s.w[id] || { cursor: {}, ignored: {}, refs: {}, since: null, snap: null }; const w = s.w[id]; w.cursor = w.cursor || {}; w.ignored = w.ignored || {}; w.refs = w.refs || {}; return w; }
+const walletReady = w => ARKSync.isEvm(w.evm) && (w.evmChains || []).length || ARKSync.isSol(w.sol);
+/* Logo d’actif : cache local (data URL) d’abord, puis logos embarqués, puis URL https mémorisée sur l’actif. */
+let logoCache = null;
+async function cacheLogo(id, url) {
+  if (!url || !/^https:\/\//.test(url) || typeof fetch !== 'function' || typeof FileReader === 'undefined') return;
+  try {
+    const r = await ARKSync.fetchT({ fetch: (u, o) => fetch(u, o).then(x => ({ ok: x.ok, status: x.status, json: () => x.blob() })) }, url, {}, 8000);
+    if (!r || r.size > 60000 || !/^image\//.test(r.type || '')) return;
+    const data = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(r); });
+    if (typeof data === 'string' && data.startsWith('data:image/')) { logoCache = logoCache || {}; logoCache[id] = data; try { ls.set(LOGOS_KEY, JSON.stringify(logoCache)); } catch { } }
+  } catch { /* le logo reste l’URL https de l’actif */ }
+}
+function syncCtx() { return { fetch: typeof fetch === 'function' ? (u, o) => fetch(u, o) : null }; }
+/* Lecture de tous les wallets configurés ; met à jour les instantanés et les curseurs. N’écrit rien dans les données. */
+async function syncWallets({ silent = false } = {}) {
+  if (syncBusy) return syncBusy;
+  const s = walletsStore(), list = s.wallets.filter(walletReady);
+  if (!list.length) return { empty: true };
+  syncBusy = (async () => {
+    const out = { nets: {}, at: Date.now() };
+    for (const w of list) {
+      const sub = walletSub(w.id);
+      let r;
+      try { r = await ARKSync.readWallet(syncCtx(), w, sub, state); } catch (e) { out.nets[w.id + ':x'] = { label: w.name, ok: false, msg: e.message || 'erreur' }; continue; }
+      const old = sub.snap && Array.isArray(sub.snap.ops) ? sub.snap.ops : [];
+      const keyOf = o => 'h:' + o.net + ':' + o.hash + ':' + o.token.address;
+      const ops = new Map(old.map(o => [o.key || keyOf(o), o]));
+      for (const o of r.ops) { o.key = keyOf(o); ops.set(o.key, o); }
+      /* les réseaux dont l’historique a échoué gardent leur ancien curseur */
+      for (const [ck, cur] of Object.entries(r.cursors)) { const net = ck.split(':')[1]; if (r.nets[net] && r.nets[net].history && r.nets[net].history.ok) sub.cursor[ck] = cur; }
+      const okBal = r.balances.filter(b => r.nets[b.net] && r.nets[b.net].ok);
+      const prevBal = sub.snap && Array.isArray(sub.snap.balances) ? sub.snap.balances.filter(b => !okBal.some(x => x.net === b.net)) : [];
+      sub.snap = { at: Date.now(), ops: [...ops.values()].slice(-3000), balances: [...okBal, ...prevBal], nets: r.nets, native: r.native };
+      for (const [net, st] of Object.entries(r.nets)) out.nets[w.id + ':' + net] = { ...st, wallet: w.name };
+    }
+    s.lastRun = Date.now(); s.count = syncLines().filter(l => !l.blocked).length; saveWallets();
+    syncBadge();
+    return out;
+  })().finally(() => { syncBusy = null; });
+  return syncBusy;
+}
+/* Propositions courantes, recalculées contre l’état actuel de l’app (dédoublonnage par hash et par date/quantité). */
+function syncLines() {
+  const s = walletsStore(), out = [];
+  for (const w of s.wallets.filter(walletReady)) {
+    const sub = walletSub(w.id); if (!sub.snap) continue;
+    const p = ARKSync.proposals(sub, state, prices, { venue: w.venue || 'MetaMask' });
+    sub._since = p.since; sub._dup = p.dupCount;
+    for (const l of p.lines) out.push({ ...l, wallet: w.id, venue: w.venue || 'MetaMask', uk: w.id + '|' + l.key });
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+function syncBadge() {
+  const s = walletsStore(), n = Number(s.count) || 0;
+  document.querySelectorAll('[data-qa="more"] .qa-c').forEach(el => { let b = el.querySelector('.sbadge'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('i'); b.className = 'sbadge num'; el.appendChild(b); } b.textContent = n > 99 ? '99+' : String(n); b.setAttribute('aria-label', n + ' nouveauté' + (n > 1 ? 's' : '') + ' des wallets'); });
+}
+/* Synchro silencieuse à l’ouverture (au plus toutes les X minutes) : badge seulement, rien n’est écrit. */
+function autoSync() {
+  if (demo || locked || loadFault) return;
+  const s = walletsStore(); if (!s.auto.every || !s.wallets.some(walletReady)) { syncBadge(); return; }
+  if (Date.now() - (Number(s.lastRun) || 0) < s.auto.every * 60000) { syncBadge(); return; }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  syncWallets({ silent: true }).then(() => { if (syncSheetOpen) renderSyncSheet(); }).catch(() => { });
+}
+const SRC_LABEL = { stable: 'Date et prix réels : contrepartie en dollars stables', native: 'Date réelle · prix via la contrepartie au cours de l’heure du swap', mix: 'Date réelle · prix via la contrepartie (dollars + cours de l’heure)', gt: 'Date réelle · cours GeckoTerminal de l’heure du swap', now: 'Cours actuel · date du jour' };
+function lineDefaults(l) { const e = syncEdits.get(l.uk) || {}; return { qty: e.qty ?? l.qty, price: e.price ?? l.price, at: e.at ?? l.at, choice: e.choice ?? (l.kind === 'op' && !l.check ? l.side : ''), other: e.other ?? '' }; }
+function sideWord(s) { return { buy: 'Achat', sell: 'Vente', 'transfer-in': 'Transfert entrant', 'transfer-out': 'Transfert sortant', vault: 'Coffre ou ordre' }[s] || s; }
+function lineAssetLabel(l) { return l.assetId ? A(l.assetId) : { id: 'tok-' + l.token.address, symbol: l.token.symbol, name: l.token.name || l.token.symbol, logo: l.token.logo, kind: 'crypto' }; }
+/* Construit l’état après validation des lignes choisies : transactions normales (même fabrique que la saisie manuelle). */
+function buildSyncState(lines, trims = null) {
+  const next = C.clone(state), made = new Map(), newAssets = [], rows = [], absorbs = [], used = [];
+  for (const l of lines.slice().sort((a, b) => lineDefaults(a).at - lineDefaults(b).at)) {
+    const d = lineDefaults(l), choice = d.choice;
+    if (l.kind === 'adjust' && choice === 'vault') { absorbs.push(l); continue; }
+    C.check(['buy', 'sell', 'transfer-in', 'transfer-out'].includes(choice), (l.token.symbol || 'Token') + ' : choisis vente, transfert ou coffre.');
+    const qty = C.n(d.qty) - (trims && trims.get(l.uk) || 0), price = C.n(d.price), at = Number(d.at);
+    C.check(Number.isFinite(qty) && qty > 0, (l.token.symbol || 'Token') + ' : quantité invalide.');
+    if (!choice.startsWith('transfer')) C.check(Number.isFinite(price) && price > 0, (l.token.symbol || 'Token') + ' : prix invalide.');
+    C.check(Number.isFinite(at) && at <= Date.now() + 60000, (l.token.symbol || 'Token') + ' : date invalide.');
+    if (choice.startsWith('transfer')) C.check(String(d.other || '').trim() && String(d.other).trim().toLowerCase() !== String(l.venue).toLowerCase(), (l.token.symbol || 'Token') + ' : indique l’autre plateforme du transfert.');
+    let aid = l.assetId;
+    if (!aid) {
+      const tk = l.gkey || ('tok:' + l.net + ':' + l.token.address);
+      if (made.has(tk)) aid = made.get(tk);
+      else {
+        const ca = ARKSync.newAsset(l, C.uid());
+        const clash = [...C.CORE, ...next.customAssets].find(a => String(a.symbol).toUpperCase() === ca.symbol);
+        C.check(!clash, ca.symbol + ' : ce symbole existe déjà dans l’app pour un autre contrat. Vérifie qu’il ne s’agit pas d’une copie.');
+        next.customAssets.push(ca); newAssets.push({ asset: ca, line: l }); aid = ca.id; made.set(tk, aid);
+      }
+    }
+    const f = ARKSync.txFields(l, { side: choice, qty, price, at, venue: l.venue, other: String(d.other || '').trim() });
+    const row = makeTxRow(next, { ...f, assetId: aid, cashAccountId: null });
+    next.txs.push(row); rows.push(row); used.push(l);
+  }
+  return { next, rows, newAssets, absorbs, lines: used };
+}
+/* Aperçu de l’impact : par actif touché, nombre d’opérations, quantité, coût total et PRU avant → après. */
+function syncImpact(next, rows) {
+  const before = C.calculate(state).holdings, after = C.calculate(next).holdings, ids = [...new Set(rows.map(r => C.canon(r.assetId)))];
+  return ids.map(id => { const b = before.get(id), a = after.get(id); const pru = h => h && h.qty > 1e-12 ? h.cost / h.qty : null; return { id, asset: C.assetOf(id, next), n: rows.filter(r => C.canon(r.assetId) === id).length, qb: b ? b.qty : 0, qa: a ? a.qty : 0, cb: b ? b.cost : 0, ca: a ? a.cost : 0, pb: pru(b), pa: pru(a) }; });
+}
+/* Écriture d’un lot : sauvegarde complète d’abord, puis une seule écriture validée comme commit() (sans fermer la feuille). */
+function applySync(lines) {
+  if (demo) { toast('Démo : rien n’est enregistré.'); return false; }
+  const s = walletsStore();
+  /* Contrôle de l’historique comme commit() : une ligne qui créerait une incohérence (vente sans quantité suffisante
+     sur la plateforme à cette date…) est écartée du lot et signalée ; le reste passe. */
+  const beforeIss = new Map(C.calculate(state).issues.map(x => [x.key, x.deficit]));
+  let pool = lines.slice(), built = null; const refused = [], trims = new Map();
+  for (let i = 0; i < 60; i++) {
+    built = buildSyncState(pool, trims); if (!built.rows.length) break;
+    const v = C.validate(built.next), bad = C.calculate(v).issues.filter(x => !beforeIss.has(x.key) || x.deficit > beforeIss.get(x.key) + 1e-10);
+    if (!bad.length) break;
+    let badRows = built.rows.filter(r => bad.some(x => x.key.startsWith(r.id + ':'))), iss = null, first = null;
+    if (badRows.length) { first = badRows.sort((a, b) => Date.parse(a.executedAt) - Date.parse(b.executedAt))[0]; iss = bad.filter(x => x.key.startsWith(first.id + ':')); }
+    else {
+      /* l’incohérence tombe sur une saisie existante plus tardive : la cause est la dernière ligne synchro du même actif avant elle */
+      const x = bad[0], tx = v.txs.find(t => x.key.startsWith(t.id + ':'));
+      const cand = tx ? built.rows.filter(r => C.canon(r.assetId) === C.canon(tx.assetId) && Date.parse(r.executedAt) <= Date.parse(tx.executedAt)).sort((a, b) => Date.parse(b.executedAt) - Date.parse(a.executedAt)) : [];
+      first = cand.find(r => r.side !== 'buy') || cand[0]; if (!first) throw new Error(x.text); iss = [x];
+    }
+    const li = built.rows.indexOf(first), bl = built.lines[li], deficit = Math.max(...iss.map(x => x.deficit || 0));
+    /* arrondi des saisies manuelles (ex. 117 081 saisi pour 117 081,54) : une vente qui dépasse de moins de 1 % est ramenée au disponible */
+    if (first.side !== 'buy' && deficit > 0 && deficit <= 0.01 * first.quantity && !trims.has(bl.uk)) { trims.set(bl.uk, deficit * (1 + 1e-9) + 1e-12); continue; }
+    refused.push({ line: bl, text: iss[0].text }); pool = pool.filter(l => l !== bl);
+  }
+  if (!built || (!built.rows.length && !built.absorbs.length)) { if (refused.length) throw new Error(refused.length === 1 ? (refused[0].line.token.symbol + ' du ' + fmtDate(lineDefaults(refused[0].line).at) + ' : ' + refused[0].text) : refused.length + ' lignes refusées : ' + refused[0].text); return false; }
+  const { next, rows, newAssets, absorbs } = built;
+  const undoRec = { at: Date.now(), n: rows.length, keys: lines.map(l => l.uk), refs: {}, ignored: {} };
+  for (const w of s.wallets) { const sub = walletSub(w.id); undoRec.refs[w.id] = C.clone(sub.refs); undoRec.ignored[w.id] = C.clone(sub.ignored); }
+  if (rows.length) {
+    const v = C.validate(next);
+    if (diskRaw != null) { try { ls.set(PRESYNC_KEY, diskRaw); } catch (e) { throw new Error('Sauvegarde automatique impossible (stockage plein) : rien n’a été écrit.'); } }
+    if (!persist(v)) return false;
+  }
+  for (const l of absorbs) ARKSync.absorb(walletSub(l.wallet), l);
+  if (rows.length) { s.undo = undoRec; s.firstApplied = true; }
+  /* cours et logos des nouveaux actifs : même source que leurs rafraîchissements (DexScreener / CoinGecko) */
+  if (newAssets.length) {
+    const np = { ...prices }, mc = {};
+    for (const { asset, line } of newAssets) { const px = line.token.price || (line.kind === 'adjust' ? line.price : null); if (px > 0) np[C.canon(asset.id)] = { usd: px, at: Date.now(), src: asset.cg ? 'CoinGecko' : 'DexScreener', manual: false, estimated: false, change24: line.token.change24 ?? null }; if (line.token.mcap > 0) mc[C.canon(asset.id)] = { usd: line.token.mcap, at: Date.now(), src: 'DexScreener' }; cacheLogo(C.canon(asset.id), asset.logo); }
+    savePrices(np); saveMcap(mc);
+  }
+  s.count = syncLines().length; saveWallets(); memo.clear(); checkpoint(); render(); syncBadge();
+  toast((rows.length ? rows.length + ' opération' + (rows.length > 1 ? 's' : '') + ' ajoutée' + (rows.length > 1 ? 's' : '') + ' à l’historique' : 'Écart mémorisé') + (refused.length ? ' · ' + refused.length + ' ligne' + (refused.length > 1 ? 's' : '') + ' laissée' + (refused.length > 1 ? 's' : '') + ' de côté (' + refused[0].text.replace(/\.$/, '') + ')' : ''), refused.length ? 9000 : 5000);
+  lastRefused = refused;
+  return true;
+}
+/* Annule le dernier lot : restaure exactement la copie prise avant son écriture. */
+function undoSync() {
+  const s = walletsStore(), raw = ls.get(PRESYNC_KEY);
+  if (!raw || !s.undo) { toast('Aucune synchro à annuler sur cet appareil.'); return false; }
+  let parsed; try { parsed = C.validate(JSON.parse(raw)); } catch (e) { toast('Copie illisible : ' + e.message, 6000); return false; }
+  if (diskRaw) ls.set(K.previous, diskRaw);
+  ls.set(K.state, raw); diskRaw = raw; state = parsed; if (parsed.quotes) { prices = C.sanitizePrices(parsed.quotes); try { ls.set(K.prices, JSON.stringify(parsed.quotes)); } catch { } } memo.clear(); undoState = null;
+  for (const w of s.wallets) { const sub = walletSub(w.id); if (s.undo.refs && s.undo.refs[w.id]) sub.refs = s.undo.refs[w.id]; if (s.undo.ignored && s.undo.ignored[w.id]) sub.ignored = s.undo.ignored[w.id]; }
+  const n = s.undo.n; s.undo = null; ls.del(PRESYNC_KEY); s.count = syncLines().length; saveWallets();
+  render(); syncBadge(); toast('Synchro annulée : ' + n + ' opération' + (n > 1 ? 's' : '') + ' retirée' + (n > 1 ? 's' : '') + '. État d’avant restauré.', 6000);
+  if (syncSheetOpen) renderSyncSheet();
+  return true;
+}
+function ignoreLine(l) {
+  const sub = walletSub(l.wallet);
+  if (l.kind === 'adjust') ARKSync.absorb(sub, l); else sub.ignored[l.key] = Date.now();
+  const s = walletsStore(); s.count = syncLines().length; saveWallets(); syncBadge();
+}
+/* ---------- feuille « Nouveautés » ---------- */
+function openSync(force = false) {
+  const s = walletsStore();
+  if (!s.wallets.some(walletReady)) { go('#/reglages'); setTimeout(() => openWalletEdit(s.wallets[0].id), quietMotion() ? 0 : 160); toast('Ajoute d’abord l’adresse publique de ton wallet.', 5000); return; }
+  syncEdits = new Map(); syncSheetOpen = true;
+  openSheet('Nouveautés', '<div id="syncBody" class="sync-body">' + syncLoadingHTML() + '</div>', { onOpen(form) { form.classList.add('sync-sheet'); } });
+  const stale = !s.lastRun || Date.now() - s.lastRun > 60000 || force;
+  if (stale) { syncView = { loading: true }; syncWallets().then(r => { syncView = { result: r }; renderSyncSheet(); }).catch(e => { syncView = { error: e.message }; renderSyncSheet(); }); }
+  else { syncView = {}; renderSyncSheet(); }
+}
+function syncLoadingHTML() {
+  const s = walletsStore(), nets = [];
+  for (const w of s.wallets.filter(walletReady)) { if (ARKSync.isEvm(w.evm)) for (const n of w.evmChains || []) nets.push(ARKSync.NETS[n].label); if (ARKSync.isSol(w.sol)) nets.push('Solana'); }
+  return '<div class="sync-load glass-soft" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><b>Lecture des wallets…</b><small>' + esc(nets.join(' · ')) + ' · lecture seule, 12 s max par source</small></div>';
+}
+function netsHTML() {
+  const s = walletsStore(), chips = [];
+  for (const w of s.wallets.filter(walletReady)) { const sub = walletSub(w.id); for (const [net, st] of Object.entries((sub.snap && sub.snap.nets) || {})) { const h = st.history; const okH = !h || h.ok; chips.push('<span class="nchip sync-net' + (st.ok && okH ? '' : ' bad') + '" title="' + esc((st.src || '') + (h && h.msg ? ' · ' + h.msg : '')) + '">' + (st.ok && okH ? ICONF.check : '<span class="warn-i" aria-hidden="true">!</span>') + esc(st.label) + '<small>' + esc(!st.ok ? st.msg : h && !h.ok ? 'historique : ' + h.msg : (h ? h.ops + ' swap' + (h.ops > 1 ? 's' : '') + (h.partial ? ' · historique partiel' : '') : st.msg)) + '</small></span>'); } }
+  return chips.length ? '<div class="sync-nets" role="list">' + chips.join('') + '</div>' : '';
+}
+function renderSyncSheet() {
+  const body = $('syncBody'); if (!body) { syncSheetOpen = false; return; }
+  const s = walletsStore();
+  if (syncView && syncView.loading) { body.innerHTML = syncLoadingHTML(); return; }
+  const anySnap = s.wallets.some(w => walletReady(w) && walletSub(w.id).snap);
+  const allBad = anySnap && s.wallets.filter(walletReady).every(w => { const n = (walletSub(w.id).snap || {}).nets || {}; return Object.values(n).length && Object.values(n).every(x => !x.ok); });
+  if ((syncView && syncView.error) || !anySnap || allBad) {
+    body.innerHTML = '<div class="sync-err glass-soft" role="alert"><b>Impossible de lire les wallets</b><small>' + esc((syncView && syncView.error) || 'Aucune source n’a répondu (réseau, limite de requêtes ou service en panne). Rien n’a été modifié.') + '</small><button type="button" class="btn sm" data-syncretry>Réessayer</button></div>' + netsHTML();
+    body.querySelector('[data-syncretry]').onclick = () => { syncView = { loading: true }; renderSyncSheet(); walletsStore().lastRun = 0; syncWallets().then(() => { syncView = {}; renderSyncSheet(); }).catch(e => { syncView = { error: e.message }; renderSyncSheet(); }); };
+    return;
+  }
+  const lines = syncLines(); s.count = lines.length; saveWallets(); syncBadge();
+  const sub0 = walletSub(s.wallets.find(walletReady).id), since = sub0._since || 0;
+  const ops = lines.filter(l => l.kind === 'op'), adj = lines.filter(l => l.kind === 'adjust');
+  const groups = new Map(); for (const l of lines) { const k = l.assetId || l.gkey || ('tok:' + l.net + ':' + l.token.address); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }
+  const dateVal = since ? new Date(since - new Date(since).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : '';
+  let html = netsHTML() +
+    (!s.firstApplied && lines.length ? '<div class="sync-first glass-soft"><span><b>Première synchro historique</b><small>Exporte d’abord ta sauvegarde : un tap, puis valide en confiance.</small></span><button type="button" class="btn sm" data-syncexport>' + ICONX.down + 'Exporter le JSON</button></div>' : '') +
+    ilist('<label class="irow" for="syncSince"><span class="il">Opérations depuis le</span><input class="iv" type="date" id="syncSince" value="' + esc(dateVal) + '"></label>' + roRow('Déjà dans l’app', '<span class="num">' + (sub0._dup || 0) + '</span>'), 'style="margin-top:12px"');
+  if (!lines.length) html += '<div class="sync-empty"><b>Tout est à jour</b><small>Aucune opération ni écart de plus de 100 $ sur les wallets.' + (s.lastRun ? ' Lu ' + esc(ago(s.lastRun)) + '.' : '') + '</small></div>';
+  for (const [k, ls2] of groups) {
+    const l0 = ls2[0], a = lineAssetLabel(l0), nets = [...new Set(ls2.map(l => String(l.net).split('+').map(n => ARKSync.NETS[n] ? ARKSync.NETS[n].label : n).join(' + ')))].join(', ');
+    html += '<section class="sync-g" data-g="' + esc(k) + '"><div class="sync-gh">' + mono(a, 'sm') + '<span><b>' + esc(a.symbol) + (l0.assetId ? '' : ' <span class="tag">nouveau</span>') + '</b><small>' + esc(nets) + ' · ' + ls2.length + ' ligne' + (ls2.length > 1 ? 's' : '') + '</small></span></div>' + ls2.map(syncLineHTML).join('') + '</section>';
+  }
+  if (lines.length) {
+    let imp = '';
+    try { const ready = lines.filter(l => { const c = lineDefaults(l).choice; return c && c !== 'vault'; }); const { next, rows } = buildSyncState(ready); imp = syncImpact(next, rows).map(x => { const as = x.asset; return '<div class="sync-imp-r">' + mono(as, 'xs') + '<span><b>' + esc(as.symbol) + '</b><small>' + x.n + ' opération' + (x.n > 1 ? 's' : '') + '</small></span><span class="num">' + qtyStr(x.qb) + ' → ' + qtyStr(x.qa) + '<small>coût ' + money(x.cb, { u: 'usd', force: true }) + ' → ' + money(x.ca, { u: 'usd', force: true }) + ' · PRU ' + (x.pb ? priceStr(x.pb, 'usd') : '—') + ' → ' + (x.pa ? priceStr(x.pa, 'usd') : '—') + '</small></span></div>'; }).join(''); } catch (e) { imp = '<p class="note">' + esc(e.message) + '</p>'; }
+    html += '<h3 class="group-t">Impact si tu valides tout</h3><div class="sync-imp card">' + (imp || '<p class="note">Choisis une option pour les écarts ci-dessus.</p>') + '</div>';
+  }
+  html += '<p class="note sync-lim">Lecture seule : aucune connexion de wallet, aucune signature. Seuls les montants de plus de 100 $ sont retenus ; spam, approbations et poussière sont ignorés. Les tokens déposés dans un coffre ou un ordre (stop-loss Jupiter, staking…) ne sont plus dans le wallet : un solde plus bas n’est jamais vendu sans ton choix. La contrepartie d’un swap (ETH, SOL, USDC) n’est pas enregistrée, comme dans tes saisies. Frais de gaz non comptés.</p>';
+  html += '<div class="sync-foot">' + (s.undo ? '<button type="button" class="btn sm ghost" data-syncundo>' + ICONX.undo + 'Annuler la dernière synchro</button>' : '') + (lines.length ? '<button type="button" class="btn lg-primary glass lens" data-lens="primary" data-syncall><span>Tout valider (' + lines.filter(l => lineDefaults(l).choice).length + ')</span></button>' : '') + '</div>';
+  body.innerHTML = html;
+  bindSyncSheet(body, lines);
+  placeSegs(body);
+}
+function syncLineHTML(l) {
+  const d = lineDefaults(l), when = fmtDT(d.at), editing = syncEdits.get(l.uk) && syncEdits.get(l.uk).open;
+  const val$ = money(C.n(d.qty) * (C.n(d.price) || l.price), { u: 'usd', force: true });
+  const venues = venueChoices().filter(v => v.toLowerCase() !== String(l.venue).toLowerCase());
+  let head;
+  if (l.kind === 'op') head = '<div class="sync-lh"><span class="tag">' + sideWord(l.side) + '</span><span class="num sync-q">' + qtyStr(C.n(d.qty)) + '</span><span class="num sync-v">' + val$ + '</span></div><small class="sync-meta">' + esc(when) + ' · ' + priceStr(C.n(d.price), 'usd') + (l.cpt ? ' · ' + esc(l.cpt) : '') + '</small>' +
+    (l.part ? '<small class="sync-meta">Complément : ' + qtyStr(l.part.covered) + ' déjà saisis dans l’app, ' + qtyStr(l.part.of) + ' sur la chaîne</small>' : '') +
+    (l.otherContract ? '<small class="sync-meta">Autre contrat que celui suivi dans l’app (ancienne version du token ?)</small>' : '') +
+    (l.check ? '<p class="sync-q2">À vérifier : avec cette ligne, la quantité de l’app ne correspondrait plus au solde sur la chaîne. Elle est peut-être déjà saisie à une autre date.</p><div class="seg sync-seg" role="group" aria-label="Confirmer"><button type="button" data-choice="' + l.side + '" class="' + (d.choice === l.side ? 'on' : '') + '" aria-pressed="' + (d.choice === l.side) + '">' + (l.side === 'buy' ? 'Confirmer l’achat' : 'Confirmer la vente') + '</button></div>' : '');
+  else head = '<div class="sync-lh"><span class="tag warn">Écart</span><span class="num sync-q">' + (l.diff > 0 ? '+' : '−') + qtyStr(Math.abs(l.diff)) + '</span><span class="num sync-v">' + val$ + '</span></div><small class="sync-meta">Sur la chaîne ' + qtyStr(l.onchain) + ' · dans l’app ' + qtyStr(l.app) + (l.pending ? ' · ' + (l.pending > 0 ? '+' : '−') + qtyStr(Math.abs(l.pending)) + ' proposés' : '') + '</small>' +
+    '<p class="sync-q2">' + (l.diff < 0 ? 'Solde plus bas sur la chaîne : vente, transfert ou coffre ?' : (l.assetId ? 'Solde plus haut sur la chaîne : achat ou transfert entrant ?' : 'Nouveau token dans le wallet : achat ou transfert entrant ?')) + '</p>' +
+    '<div class="seg sync-seg" role="group" aria-label="Type d’écart">' + (l.diff < 0 ? [['sell', 'Vente'], ['transfer-out', 'Transfert'], ['vault', 'Coffre']] : [['buy', 'Achat'], ['transfer-in', 'Transfert']]).map(([k, t]) => '<button type="button" data-choice="' + k + '" class="' + (d.choice === k ? 'on' : '') + '" aria-pressed="' + (d.choice === k) + '">' + t + '</button>').join('') + '</div>';
+  const isT = String(d.choice).startsWith('transfer');
+  const edit = '<div class="sync-edit ilist"' + (editing || (l.kind === 'adjust' && isT) ? '' : ' hidden') + '>' +
+    '<label class="irow"><span class="il">Quantité</span><input class="iv num" inputmode="decimal" data-f="qty" value="' + esc(String(+C.n(d.qty).toPrecision(12))) + '"></label>' +
+    (isT ? '' : '<label class="irow"><span class="il">Prix (USD)</span><input class="iv num" inputmode="decimal" data-f="price" value="' + esc(String(+C.n(d.price).toPrecision(8))) + '"></label>') +
+    '<label class="irow"><span class="il">Date</span><input class="iv" type="datetime-local" step="60" data-f="at" value="' + esc(localInput(d.at).slice(0, 16)) + '"></label>' +
+    (isT ? '<label class="irow sel"><span class="il">' + (d.choice === 'transfer-in' ? 'Depuis' : 'Vers') + '</span><span class="isel"><select class="iv" data-f="other">' + opts([['', 'Choisir…'], ...venues.map(v => [v, v])], d.other) + '</select>' + ICONF.updown + '</span></label>' : '') + '</div>';
+  return '<div class="sync-l" data-uk="' + esc(l.uk) + '">' + head + '<small class="sync-src">' + esc(SRC_LABEL[l.priceSrc] || SRC_LABEL.now) + (l.hash ? ' · <span class="mono-h">' + esc(ARKSync.mask(l.hash)) + '</span>' : '') + '</small>' + edit +
+    '<div class="sync-btns"><button type="button" class="btn sm ghost" data-ledit>' + (editing ? 'Fermer' : 'Modifier') + '</button><button type="button" class="btn sm ghost" data-lign>Ignorer</button><button type="button" class="btn sm" data-lok' + (d.choice ? '' : ' disabled') + '>Valider</button></div></div>';
+}
+function bindSyncSheet(body, lines) {
+  const find = el => { const uk = el.closest('[data-uk]').dataset.uk; return lines.find(l => l.uk === uk); };
+  const edit = (l, patch) => { syncEdits.set(l.uk, { ...(syncEdits.get(l.uk) || {}), ...patch }); };
+  body.querySelectorAll('[data-choice]').forEach(b => b.onclick = () => { const l = find(b); edit(l, { choice: b.dataset.choice }); renderSyncSheet(); });
+  body.querySelectorAll('[data-ledit]').forEach(b => b.onclick = () => { const l = find(b); const e = syncEdits.get(l.uk) || {}; edit(l, { open: !e.open }); renderSyncSheet(); });
+  body.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { const l = find(inp), f = inp.dataset.f; let v = inp.value; if (f === 'at') v = Date.parse(v); edit(l, { [f]: v, open: true }); renderSyncSheet(); });
+  body.querySelectorAll('[data-lign]').forEach(b => b.onclick = () => { ignoreLine(find(b)); renderSyncSheet(); });
+  body.querySelectorAll('[data-lok]').forEach(b => b.onclick = () => { try { if (applySync([find(b)])) renderSyncSheet(); } catch (e) { formErr(e.message); } });
+  const all = body.querySelector('[data-syncall]'); if (all) all.onclick = () => { try { const ready = lines.filter(l => lineDefaults(l).choice); if (applySync(ready)) renderSyncSheet(); } catch (e) { formErr(e.message); } };
+  const ex = body.querySelector('[data-syncexport]'); if (ex) ex.onclick = () => exportBackup();
+  const un = body.querySelector('[data-syncundo]'); if (un) un.onclick = () => undoSync();
+  const sd = body.querySelector('#syncSince'); if (sd) sd.onchange = () => { const s = walletsStore(); const t = sd.value ? Date.parse(sd.value + 'T00:00:00') : null; for (const w of s.wallets) walletSub(w.id).since = Number.isFinite(t) ? t : null; saveWallets(); renderSyncSheet(); };
+}
+/* ---------- Réglages › Wallets ---------- */
+function walletsSettingsHTML(sq, row, div) {
+  const s = walletsStore(), n = state.txs.filter(t => /(^|\s)synchro(\s|$)/.test(String(t.note || '')) || String(t.note || '').startsWith('synchro')).length;
+  const rowsL = s.wallets.map(w => { const parts = []; if (ARKSync.isEvm(w.evm)) parts.push('EVM ' + ARKSync.mask(w.evm) + ' · ' + (w.evmChains || []).map(c => ARKSync.NETS[c].label).join(' + ')); if (ARKSync.isSol(w.sol)) parts.push('Solana ' + ARKSync.mask(w.sol));
+    return '<button type="button" class="srow" data-wallet="' + esc(w.id) + '">' + venueMono(w.venue, 'sm') + '<span><b>' + esc(w.name) + '</b><small>' + (parts.length ? esc(parts.join(' · ')) : 'À configurer : ajoute tes adresses publiques') + '</small></span><span class="val">' + ICONX.chevR + '</span></button>'; }).join('');
+  return '<h3 class="group-t">Wallets</h3><section class="card rv" style="--i:2">' + rowsL +
+    row('data-walletadd', ICON.plus, MC.grey, 'Ajouter un wallet', 'Adresses publiques seulement, gardées sur cet appareil') +
+    row('data-syncnow', ICON.refresh, MC.hi, 'Synchroniser', s.lastRun ? 'Dernière lecture ' + ago(s.lastRun) + (s.count ? ' · ' + s.count + ' nouveauté' + (s.count > 1 ? 's' : '') : '') : 'Lecture seule : Robinhood Chain, Base, Solana') +
+    div(ICONX.wave, MC.grey, 'Synchro à l’ouverture', 'Silencieuse : un badge, rien n’est écrit sans validation', '') +
+    '<div class="sx"><div class="seg" role="group" aria-label="Synchro automatique">' + [[0, 'Non'], [15, '15 min'], [30, '30 min'], [60, '1 h']].map(([k, l]) => '<button type="button" data-syncauto="' + k + '" class="' + (s.auto.every === k ? 'on' : '') + '" aria-pressed="' + (s.auto.every === k) + '">' + l + '</button>').join('') + '</div></div>' +
+    row('data-syncundo' + (s.undo && ls.get(PRESYNC_KEY) ? '' : ' disabled'), ICONX.undo, MC.grey, 'Annuler la dernière synchro', s.undo ? s.undo.n + ' opération' + (s.undo.n > 1 ? 's' : '') + ' · ' + fmtDT(s.undo.at) : 'Restaure l’état exact d’avant le dernier lot') +
+    row('data-syncdel' + (n ? '' : ' disabled'), ICONX.trash, MC.red, 'Supprimer les opérations synchro', n ? n + ' opération' + (n > 1 ? 's' : '') + ' marquée' + (n > 1 ? 's' : '') + ' « synchro » · filtre : Activité › « synchro »' : 'Aucune pour l’instant', ICONX.chevR, n ? 'danger' : '') +
+    '</section>';
+}
+function walletsBind(root) {
+  const on = (sel, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener('click', e => fn(el, e)));
+  on('[data-wallet]', el => openWalletEdit(el.dataset.wallet));
+  on('[data-walletadd]', () => openWalletEdit(null));
+  on('[data-syncnow]', () => openSync(true));
+  on('[data-syncundo]', () => undoSync());
+  on('[data-syncdel]', () => openSyncDelete());
+  on('[data-syncauto]', el => { const s = walletsStore(); s.auto.every = Number(el.dataset.syncauto); saveWallets(); render(); });
+}
+function openWalletEdit(id) {
+  const s = walletsStore(), w = s.wallets.find(x => x.id === id) || { id: null, name: s.wallets.length ? 'Wallet' : 'MetaMask', venue: 'MetaMask', evm: '', evmChains: ['robinhood', 'base'], sol: '' };
+  const chain = c => '<div class="irow"><span class="il">' + esc(ARKSync.NETS[c].label) + '</span><button type="button" class="toggle ' + ((w.evmChains || []).includes(c) ? 'on' : '') + '" data-chain="' + c + '" aria-pressed="' + (w.evmChains || []).includes(c) + '" aria-label="Lire ' + esc(ARKSync.NETS[c].label) + '"></button></div>';
+  openSheet(id ? w.name : 'Nouveau wallet', ilist(field('wName', 'Nom', w.name, 'maxlength="40" autocomplete="off"') + venueSelect('wVenue', 'Plateforme dans l’app', w.venue)) +
+    '<h3 class="group-t">Adresse EVM</h3>' + ilist(field('wEvm', 'Adresse', w.evm, 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0x…"') + chain('robinhood') + chain('base')) +
+    '<h3 class="group-t">Adresse Solana</h3>' + ilist(field('wSol', 'Adresse', w.sol, 'autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Compte Solana du wallet"')) +
+    '<p class="note">Adresses publiques uniquement, jamais de phrase secrète ni de clé privée. Elles restent sur cet appareil (clé locale) et ne sortent pas dans l’export.</p>' +
+    (id ? '<div class="ilist" style="margin-top:12px"><button type="button" class="irow danger-row" id="wDel"><span class="il">Retirer ce wallet</span></button></div>' : '') + primaryBtn('Enregistrer'), {
+    onOpen(form) { bindVenue(form); form.querySelectorAll('[data-chain]').forEach(b => b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); const d = $('wDel'); if (d) d.onclick = () => { if (!d.dataset.confirm) { d.dataset.confirm = '1'; d.querySelector('.il').textContent = 'Confirmer : retirer ' + w.name; return; } s.wallets = s.wallets.filter(x => x.id !== id); delete s.w[id]; if (!s.wallets.length) walletMem = null; saveWallets(); walletMem = null; closeSheet(); render(); toast('Wallet retiré (aucune donnée du portefeuille touchée)'); }; },
+    submit(form) {
+      const evm = val('wEvm').trim(), sol = val('wSol').trim(), chains = [...form.querySelectorAll('[data-chain].on')].map(b => b.dataset.chain);
+      C.check(!evm || ARKSync.isEvm(evm), 'Adresse EVM invalide (0x suivi de 40 caractères).');
+      C.check(!sol || ARKSync.isSol(sol), 'Adresse Solana invalide.');
+      C.check(evm || sol, 'Ajoute au moins une adresse.');
+      C.check(!evm || chains.length, 'Choisis au moins un réseau EVM.');
+      const name = val('wName').trim() || 'Wallet', venue = val('wVenue').trim() || 'MetaMask';
+      const nw = { id: id || 'w' + C.uid().slice(0, 8), name: name.slice(0, 40), venue: venue.slice(0, 160), evm, evmChains: chains, sol };
+      const old = s.wallets.find(x => x.id === id);
+      if (old && (old.evm !== evm || old.sol !== sol)) delete s.w[id];
+      s.wallets = id ? s.wallets.map(x => x.id === id ? nw : x) : [...s.wallets, nw];
+      s.lastRun = 0; saveWallets(); closeSheet(); render(); toast('Wallet enregistré sur cet appareil');
+    }
+  });
+}
+function openSyncDelete() {
+  const ids = state.txs.filter(t => String(t.note || '').startsWith('synchro')).map(t => t.id);
+  if (!ids.length) return toast('Aucune opération synchro.');
+  openSheet('Opérations synchro', '<p class="note" style="font-size:14px">' + ids.length + ' opération' + (ids.length > 1 ? 's' : '') + ' créée' + (ids.length > 1 ? 's' : '') + ' par la synchro (note « synchro ») seront retirées de l’historique. Une copie locale reste disponible (Copie précédente).</p>' + ilist(field('sdWord', 'Confirmation', '', 'autocomplete="off" autocapitalize="characters" placeholder="Écris SUPPRIMER"')) + primaryBtn('Supprimer ' + ids.length + ' opération' + (ids.length > 1 ? 's' : ''), '', 'danger'), {
+    submit() { C.check(val('sdWord').trim().toUpperCase() === 'SUPPRIMER', 'Écris SUPPRIMER pour confirmer.'); const next = C.clone(state); const set = new Set(ids); next.txs = next.txs.filter(t => !set.has(t.id)); if (persist(next)) { closeSheet(); render(); toast(ids.length + ' opérations synchro supprimées', 6000, true); } }
+  });
+}
 /* ---------- démarrage ---------- */
 function start() {
   if (started) { render(); return; }
   started = true; applyMotion(); startIntro(); render(); checkpoint(); celebrate();
   setTimeout(() => { refreshPrices(); fetchFx(); }, 300);
+  setTimeout(() => autoSync(), 2500);
   scheduleRefresh();
 }
 function boot() {
@@ -3988,7 +4806,7 @@ function boot() {
 }
 function bindCharts() { const m = $('main'); m.querySelectorAll('#homeChart,#assetChart').forEach(el => { delete el.dataset.drawn; }); render(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-if (typeof window !== 'undefined') window.__ARK_NUIT = { get state() { return state; }, get prices() { return prices; }, get fx() { return fx; }, get sources() { return sourceLog; }, C, render, openTx, openImport, openAccount, openNewAccount, openPrice, openMarketAdd, openIssues, openLock, setUnit, refreshPrices, fetchHistory, fetchFx, exportPayload: () => C.exportPayload(state, prices, null), replayIntro: () => startIntro(true), replayArrival: () => { window.scrollTo(0, 0); arriveNext = true; render(); }, get persistent() { return persistent; } };
+if (typeof window !== 'undefined') window.__ARK_NUIT = { get state() { return state; }, get prices() { return prices; }, get fx() { return fx; }, get sources() { return sourceLog; }, C, render, openTx, openImport, openAccount, openNewAccount, openPrice, openMarketAdd, openIssues, openLock, setUnit, refreshPrices, syncWallets, syncLines, openSync, applySync, undoSync, buildSyncState, walletsStore, saveWallets, autoSync, openWalletEdit, ARKSync, fetchHistory, fetchFx, exportPayload: () => C.exportPayload(state, prices, null), replayIntro: () => startIntro(true), replayArrival: () => { window.scrollTo(0, 0); arriveNext = true; render(); }, get persistent() { return persistent; } };
 })();
 
 </script>
